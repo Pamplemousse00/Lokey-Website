@@ -50,7 +50,7 @@ Contact delivery
   acknowledgement and the delivery problem is recorded in delivery_status/delivery_error.
 - Export Contact messages in /admin/ to review stored submissions and provider errors.
 
-Alpha tester onboarding
+Tester onboarding
 - Share /alpha directly with testers. The page is unlinked and marked noindex.
 - Setup details and feedback appear in the Contact messages CSV export in /admin/.
 - Feedback also sends a Resend alert to CONTACT_TO_EMAIL with the tester's email as Reply-To.

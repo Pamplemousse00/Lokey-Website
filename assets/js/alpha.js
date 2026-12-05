@@ -111,9 +111,11 @@
     stage = next;
     const phase = phases[stage];
     progress.forEach((item, index) => {
-      const complete = index < phase && !(index === 1 && skippedInstall);
+      const skipped = index < phase && index === 1 && skippedInstall;
+      const complete = index < phase && !skipped;
       item.classList.toggle('is-complete', complete);
-      item.querySelector('span').textContent = complete ? '✓' : String(index + 1);
+      item.querySelector('.alpha-progress-number').textContent = complete ? '✓' : String(index + 1);
+      item.querySelector('.alpha-progress-state').textContent = complete ? ', complete' : skipped ? ', incomplete' : '';
       if (index === phase) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
