@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050c15">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Alpha tester setup | Lo-Key</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="/assets/css/alpha.css">
+  <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
+  <script defer src="/assets/js/alpha.js"></script>
+</head>
+<body class="alpha">
+  <div class="alpha-frame">
+    <header class="alpha-header">
+      <a class="brand" href="/" aria-label="Lo-Key home">
+        <img src="/assets/logo-mark.svg" alt="" width="34" height="34">
+        <span class="brand-name">Lo-Key</span>
+      </a>
+      <span class="alpha-badge"><span aria-hidden="true"></span>Alpha testing</span>
+    </header>
+
+    <noscript><p>Turn on JavaScript to use the Lo-Key setup guide and send feedback.</p></noscript>
+    <main id="alpha-main" hidden>
+      <ol class="alpha-progress" aria-label="Setup progress">
+        <li><span aria-hidden="true">1</span>Your details</li>
+        <li><span aria-hidden="true">2</span>Install Lo-Key</li>
+        <li><span aria-hidden="true">3</span>Share feedback</li>
+      </ol>
+
+      <section class="alpha-stage alpha-welcome" data-stage="welcome" aria-labelledby="welcome-title">
+        <div class="alpha-copy">
+          <p class="eyebrow on-dark">Alpha tester setup</p>
+          <h1 class="alpha-title" id="welcome-title" tabindex="-1">Set up your <span>Lo-Key.</span></h1>
+          <p class="alpha-lead">Thanks for testing with us. We’ll walk you through putting Lo-Key in your key fob. Once you’ve tried it, tell us how it went.</p>
+        </div>
+        <figure class="alpha-visual alpha-product">
+          <div class="alpha-product-rings" aria-hidden="true"></div>
+          <img src="/assets/cr2032-hero.png" width="1076" height="661" alt="Two silver coin cells, one marked CR2032">
+          <figcaption><span>THE SMART KEY-FOB BATTERY</span><strong>CR2032</strong></figcaption>
+        </figure>
+        <div class="alpha-actions">
+          <button class="btn btn-primary" type="button" data-action="start">Get started <span aria-hidden="true">→</span></button>
+          <button class="alpha-text-button" type="button" data-action="feedback-only">Already installed? Share feedback</button>
+        </div>
+      </section>
+
+      <section class="alpha-stage" data-stage="details" aria-labelledby="details-title" hidden>
+        <div class="alpha-copy">
+          <p class="eyebrow on-dark">Step 1 of 3</p>
+          <h1 class="alpha-title" id="details-title" tabindex="-1">What do you drive?</h1>
+          <p class="alpha-lead">Tell us a bit about yourself and your vehicle so we can match your feedback to the right setup.</p>
+          <form class="alpha-form" id="alpha-details" method="post">
+            <div class="alpha-fields alpha-contact-fields">
+              <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+              <label>Email address<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+            </div>
+            <div class="alpha-fields alpha-vehicle-fields">
+              <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2022" required></label>
+              <label>Make<input name="make" maxlength="60" placeholder="Toyota" required></label>
+              <label>Model<input name="model" maxlength="60" placeholder="RAV4" required></label>
+            </div>
+            <p class="alpha-form-note">We use these details to run the alpha and follow up with you. <a href="/privacy">Privacy policy</a></p>
+            <div class="alpha-security"></div>
+            <p class="alpha-status" role="status"></p>
+            <div class="alpha-actions">
+              <button class="btn btn-primary" type="submit"><span data-details-next>Save and continue</span> <span aria-hidden="true">→</span></button>
+              <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+            </div>
+          </form>
+        </div>
+        <figure class="alpha-visual alpha-photo">
+          <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
+        </figure>
+      </section>
+
+      <section class="alpha-stage alpha-install" data-stage="install" aria-labelledby="install-title" hidden>
+        <div class="alpha-copy">
+          <p class="eyebrow on-dark">Install Lo-Key <span class="alpha-install-count" data-install-count></span></p>
+          <h1 class="alpha-title" id="install-title" tabindex="-1"></h1>
+          <p class="alpha-lead" data-install-intro></p>
+        </div>
+        <figure class="alpha-visual alpha-diagram" data-diagram="open" aria-hidden="true">
+          <div class="alpha-diagram-grid"></div>
+          <div class="alpha-open-graphic">
+            <div class="alpha-fob alpha-fob-cover"><i></i><i></i><i></i></div>
+            <span class="alpha-diagram-arrow"></span>
+            <div class="alpha-fob alpha-fob-base"><span class="alpha-pocket"><span>+</span></span></div>
+          </div>
+          <div class="alpha-swap-graphic">
+            <div class="alpha-cell"><b>+</b><span>CR2032</span></div>
+            <span class="alpha-diagram-arrow"></span>
+            <div class="alpha-fob alpha-fob-base"><span class="alpha-pocket"></span></div>
+          </div>
+          <img class="alpha-test-graphic" src="/assets/hero-keyfob.webp" width="1672" height="941" alt="">
+          <figcaption data-diagram-caption></figcaption>
+        </figure>
+        <div class="alpha-instruction-copy">
+          <ol class="alpha-instructions" data-instructions></ol>
+          <p class="alpha-tip" data-install-tip></p>
+        </div>
+        <div class="alpha-actions">
+          <button class="btn btn-primary" type="button" data-action="install-next"><span data-install-next></span> <span aria-hidden="true">→</span></button>
+          <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+          <button class="alpha-text-button" type="button" data-action="stuck">I’m stuck</button>
+        </div>
+      </section>
+
+      <section class="alpha-stage" data-stage="feedback" aria-labelledby="feedback-title" hidden>
+        <div class="alpha-copy">
+          <p class="eyebrow on-dark">Step 3 of 3</p>
+          <h1 class="alpha-title" id="feedback-title" tabindex="-1">How’d it go?</h1>
+          <p class="alpha-lead">Tell us what worked or what got in the way. Your note goes straight to the Lo-Key team.</p>
+          <form class="alpha-form" id="alpha-feedback" method="post">
+            <fieldset class="alpha-outcomes">
+              <legend>How’s Lo-Key working in your fob?</legend>
+              <label><input name="outcome" type="radio" value="Works as expected" required><span>Works as expected</span></label>
+              <label><input name="outcome" type="radio" value="Works with issues"><span>Works with issues</span></label>
+              <label><input name="outcome" type="radio" value="Couldn’t finish setup"><span>Couldn’t finish setup</span></label>
+              <label><input name="outcome" type="radio" value="Something else"><span>Something else</span></label>
+            </fieldset>
+            <label>Anything else? <span class="alpha-optional">Optional</span>
+              <textarea name="notes" rows="4" maxlength="2200" placeholder="A snug fit? A fob that didn’t wake? An idea for us?"></textarea>
+            </label>
+            <p class="alpha-form-note">Your name, email and vehicle details go with your feedback.</p>
+            <div class="alpha-security"></div>
+            <p class="alpha-status" role="status"></p>
+            <div class="alpha-actions">
+              <button class="btn btn-primary" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+              <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+            </div>
+          </form>
+        </div>
+        <figure class="alpha-visual alpha-exploded">
+          <img src="/assets/exploded-lokey.webp" width="1672" height="941" alt="Exploded view of the Lo-Key battery showing the coin cell and motion-sensing circuit">
+          <figcaption>Inside Lo-Key</figcaption>
+        </figure>
+      </section>
+
+      <section class="alpha-stage alpha-done" data-stage="done" aria-labelledby="done-title" hidden>
+        <div class="alpha-copy">
+          <span class="alpha-check" aria-hidden="true">✓</span>
+          <h1 class="alpha-title" id="done-title" tabindex="-1">Thanks for testing.</h1>
+          <p class="alpha-lead" data-confirmation></p>
+        </div>
+        <figure class="alpha-visual alpha-photo">
+          <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
+        </figure>
+        <div class="alpha-actions">
+          <button class="btn btn-primary" type="button" data-action="another">Send another note <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </main>
+    <footer class="alpha-footer">
+      <span>Built in Canada <img src="/assets/icon-maple.svg" width="16" height="16" alt=""></span>
+      <a href="/contact">Contact Lo-Key</a>
+    </footer>
+  </div>
+</body>
+</html>

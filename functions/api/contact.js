@@ -3,6 +3,14 @@ import { json, methodNotAllowed, readJson, textField } from "../_lib/http.js";
 import { checkRateLimit, verifyTurnstile } from "../_lib/security.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const alphaSetupTopic = "Alpha tester setup";
+const alphaFeedbackTopic = "Alpha tester feedback";
+const alphaOutcomes = new Set([
+  "Works as expected",
+  "Works with issues",
+  "Couldn’t finish setup",
+  "Something else",
+]);
 const allowedTopics = new Set([
   "Compatibility",
   "Product question",
@@ -11,6 +19,8 @@ const allowedTopics = new Set([
   "Return or warranty",
   "Privacy request",
   "Other",
+  alphaSetupTopic,
+  alphaFeedbackTopic,
 ]);
 
 const escapeHtml = (value) => String(value ?? "")
@@ -24,15 +34,20 @@ export async function onRequestPost(context) {
   let data;
   try {
     data = await readJson(context.request);
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid JSON request.");
   } catch (error) {
     return json({ success: false, error: error.message || "Invalid JSON request." }, 400);
   }
 
+  const topic = textField(data.topic, 60);
+  const alphaSetup = topic === alphaSetupTopic;
+  const alphaFeedback = topic === alphaFeedbackTopic;
+  const alphaSubmission = alphaSetup || alphaFeedback;
   const rateLimit = await checkRateLimit({
     env: context.env,
     request: context.request,
-    action: "contact_submit",
-    limit: 5,
+    action: alphaSubmission ? "alpha_submit" : "contact_submit",
+    limit: alphaSubmission ? 20 : 5,
     windowSeconds: 60 * 60,
   });
   if (!rateLimit.ok) {
@@ -55,16 +70,42 @@ export async function onRequestPost(context) {
 
   const name = textField(data.name, 80);
   const email = textField(data.email, 160).toLowerCase();
-  const topic = textField(data.topic, 60);
-  const orderNumber = textField(data.orderNumber, 50) || null;
-  const vehicle = textField(data.vehicle, 140) || null;
-  const message = textField(data.message, 2500);
-  const pageUrl = textField(data.pageUrl, 500) || null;
+  const orderNumber = alphaSubmission ? null : textField(data.orderNumber, 50) || null;
+  let vehicle = textField(data.vehicle, 140) || null;
+  let message = textField(data.message, 2500);
+  const pageUrl = alphaSubmission ? "/alpha" : textField(data.pageUrl, 500) || null;
   const userAgent = textField(context.request.headers.get("User-Agent"), 500) || null;
 
-  if (name.length < 2) return json({ success: false, error: "Please enter your name." }, 400);
+  if (name.length < (alphaSubmission ? 1 : 2)) return json({ success: false, error: "Please enter your name." }, 400);
   if (!emailPattern.test(email)) return json({ success: false, error: "Please enter a valid email address." }, 400);
   if (!allowedTopics.has(topic)) return json({ success: false, error: "Please choose a valid topic." }, 400);
+
+  if (alphaSubmission) {
+    const year = String(data.year ?? "").trim();
+    const make = textField(data.make, 60);
+    const model = textField(data.model, 60);
+    if (!/^\d{4}$/.test(year) || Number(year) < 1886 || Number(year) > new Date().getFullYear() + 2) {
+      return json({ success: false, error: "Enter a valid four-digit vehicle year." }, 400);
+    }
+    if (!make || !model) return json({ success: false, error: "Enter your vehicle make and model." }, 400);
+    vehicle = `${year} ${make} ${model}`;
+    message = "Tester details saved at the start of setup.";
+
+    if (alphaFeedback) {
+      const outcome = textField(data.outcome, 60);
+      if (!alphaOutcomes.has(outcome)) {
+        return json({ success: false, error: "Tell us how Lo-Key is working in your fob." }, 400);
+      }
+      const installStep = textField(data.installStep, 80);
+      const notes = textField(data.notes, 2200);
+      message = [
+        `Setup result: ${outcome}`,
+        installStep && `Reported from: ${installStep}`,
+        notes && `\n${notes}`,
+      ].filter(Boolean).join("\n");
+    }
+  }
+
   if (message.length < 10) return json({ success: false, error: "Please enter at least 10 characters in your message." }, 400);
 
   const submittedAt = new Date().toISOString();
@@ -75,7 +116,7 @@ export async function onRequestPost(context) {
       INSERT INTO contact_messages
         (name, email, topic, order_number, vehicle, message, delivery_status,
          submitted_at, page_url, user_agent)
-      VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       name,
       email,
@@ -83,6 +124,7 @@ export async function onRequestPost(context) {
       orderNumber,
       vehicle,
       message,
+      alphaSetup ? "not_requested" : "pending",
       submittedAt,
       pageUrl,
       userAgent
@@ -93,9 +135,11 @@ export async function onRequestPost(context) {
     return json({ success: false, error: "The message could not be saved. Please try again." }, 500);
   }
 
+  if (alphaSetup) return json({ success: true, messageId }, 201);
+
   const apiKey = String(context.env.RESEND_API_KEY || "").trim();
   const from = String(context.env.CONTACT_FROM_EMAIL || "").trim();
-  const to = String(context.env.CONTACT_TO_EMAIL || "neerajsbb@gmail.com").trim();
+  const to = String(context.env.CONTACT_TO_EMAIL || (alphaFeedback ? "" : "neerajsbb@gmail.com")).trim();
 
   if (!apiKey || !from || !to) {
     const deliveryError = "Email delivery is not configured.";
@@ -147,6 +191,7 @@ export async function onRequestPost(context) {
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: alphaFeedback ? AbortSignal.timeout(10000) : undefined,
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
