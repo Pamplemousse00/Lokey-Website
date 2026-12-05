@@ -39,8 +39,8 @@ Deployment
 2. Confirm the production D1 binding is named DB.
 3. Confirm TURNSTILE_SECRET_KEY, ADMIN_API_KEY, RATE_LIMIT_SALT, RESEND_API_KEY,
    CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, and TURNSTILE_ALLOWED_HOSTNAMES are set.
-   Optional launch-alert overrides: LAUNCH_NOTIFY_FROM_EMAIL and LAUNCH_NOTIFY_TO_EMAIL.
-   If omitted, Notify Me alerts reuse CONTACT_FROM_EMAIL and CONTACT_TO_EMAIL.
+   Optional alert overrides: LAUNCH_NOTIFY_FROM_EMAIL and LAUNCH_NOTIFY_TO_EMAIL.
+   If omitted, Notify Me and tester feedback alerts reuse the contact email settings.
 4. Redeploy after changing Cloudflare variables or secrets.
 
 Contact delivery
@@ -54,7 +54,7 @@ Tester onboarding
 - Share /tester directly with testers. The page is unlinked and marked noindex.
 - Existing /alpha links redirect to /tester.
 - Setup details and feedback appear in the Contact messages CSV export in /admin/.
-- Feedback also sends a Resend alert to CONTACT_TO_EMAIL with the tester's email as Reply-To.
+- Feedback sends a Resend alert using the same sender and recipients as Notify Me, with the tester's email as Reply-To.
 - Uses the existing contact_messages table and Cloudflare contact form settings.
 
 Notify Me signup alerts

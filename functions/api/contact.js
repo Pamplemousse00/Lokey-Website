@@ -1,5 +1,6 @@
 import { emailDate } from "../_lib/email-date.js";
 import { json, methodNotAllowed, readJson, textField } from "../_lib/http.js";
+import { getNotifyEmailConfig } from "../_lib/notify-email.js";
 import { checkRateLimit, verifyTurnstile } from "../_lib/security.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -137,11 +138,15 @@ export async function onRequestPost(context) {
 
   if (alphaSetup) return json({ success: true, messageId }, 201);
 
-  const apiKey = String(context.env.RESEND_API_KEY || "").trim();
-  const from = String(context.env.CONTACT_FROM_EMAIL || "").trim();
-  const to = String(context.env.CONTACT_TO_EMAIL || (alphaFeedback ? "" : "neerajsbb@gmail.com")).trim();
+  const { env } = context;
+  const { apiKey, from, to } = alphaFeedback ? getNotifyEmailConfig(env) : {
+    apiKey: String(env.RESEND_API_KEY || "").trim(),
+    from: String(env.CONTACT_FROM_EMAIL || "").trim(),
+    to: [String(env.CONTACT_TO_EMAIL || "neerajsbb@gmail.com").trim()].filter(Boolean),
+  };
+  const hasValidRecipients = to.length > 0 && (!alphaFeedback || to.every(address => emailPattern.test(address)));
 
-  if (!apiKey || !from || !to) {
+  if (!apiKey || !from || !hasValidRecipients) {
     const deliveryError = "Email delivery is not configured.";
     await context.env.DB.prepare(`
       UPDATE contact_messages
@@ -151,7 +156,7 @@ export async function onRequestPost(context) {
     console.error("Contact email configuration error:", {
       hasApiKey: Boolean(apiKey),
       hasFromAddress: Boolean(from),
-      hasToAddress: Boolean(to),
+      hasValidRecipients,
       messageId,
     });
     return json({
@@ -200,7 +205,7 @@ export async function onRequestPost(context) {
       },
       body: JSON.stringify({
         from,
-        to: [to],
+        to,
         reply_to: email,
         subject,
         text: textBody,
