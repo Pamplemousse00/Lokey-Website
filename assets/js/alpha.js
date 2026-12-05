@@ -119,17 +119,15 @@
       if (index === phase) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
-    const reachedInstall = phase >= phases.install && !feedbackOnly;
-    installSegments.forEach((segment, index) => {
-      segment.classList.toggle('is-lit', reachedInstall && index <= installIndex);
-    });
-
     if (stage === 'details') {
       detailsForm.querySelector('[data-details-next]').textContent = feedbackOnly ? 'Continue to feedback' : 'Save and continue';
     }
     if (stage === 'install') {
       const step = instructions[installIndex];
       progress[phases.install].querySelector('.alpha-progress-state').textContent = `, step ${installIndex + 1} of ${instructions.length}`;
+      installSegments.forEach((segment, index) => {
+        segment.classList.toggle('is-lit', index <= installIndex);
+      });
       const list = step.steps.map((instruction) => {
         const item = document.createElement('li');
         item.textContent = instruction;

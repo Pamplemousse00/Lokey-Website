@@ -62,8 +62,8 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 42px;
-  padding: 5px var(--progress-inset) 11px;
+  min-height: 44px;
+  padding: 5px var(--progress-inset);
   border: 1px solid #34465a;
   border-radius: 8px;
   color: #c7d2df;
@@ -98,6 +98,7 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 .alpha-progress .is-complete .alpha-progress-number { color: var(--aqua); border-color: var(--aqua); }
 
 .alpha-progress .alpha-progress-install[aria-current] { color: var(--white); background: #103640; }
+.alpha-progress:has(.alpha-progress-install[aria-current]) li { padding-bottom: 11px; }
 .alpha-progress .alpha-progress-install[aria-current] .alpha-progress-number {
   color: var(--ink);
   background: var(--aqua);
@@ -107,12 +108,13 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 .alpha-install-meter {
   position: absolute;
   inset: auto var(--progress-inset) 5px;
-  display: grid;
+  display: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   height: 5px;
 }
 
+.alpha-progress-install[aria-current] .alpha-install-meter { display: grid; }
 .alpha-install-meter > span { border-radius: 3px; background: #4b6074; }
 .alpha-install-meter > .is-lit { background: var(--aqua); box-shadow: 0 0 7px #13d4dc70; }
 
