@@ -51,7 +51,8 @@ Contact delivery
 - Export Contact messages in /admin/ to review stored submissions and provider errors.
 
 Tester onboarding
-- Share /alpha directly with testers. The page is unlinked and marked noindex.
+- Share /tester directly with testers. The page is unlinked and marked noindex.
+- Existing /alpha links redirect to /tester.
 - Setup details and feedback appear in the Contact messages CSV export in /admin/.
 - Feedback also sends a Resend alert to CONTACT_TO_EMAIL with the tester's email as Reply-To.
 - Uses the existing contact_messages table and Cloudflare contact form settings.

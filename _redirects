@@ -14,5 +14,8 @@
 /privacy/ /privacy 301
 /terms.html /terms 301
 /terms/ /terms 301
-/alpha.html /alpha 301
-/alpha/ /alpha 301
+/tester.html /tester 301
+/tester/ /tester 301
+/alpha /tester 301
+/alpha/ /tester 301
+/alpha.html /tester 301
