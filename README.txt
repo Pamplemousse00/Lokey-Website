@@ -50,6 +50,12 @@ Contact delivery
   acknowledgement and the delivery problem is recorded in delivery_status/delivery_error.
 - Export Contact messages in /admin/ to review stored submissions and provider errors.
 
+Tester onboarding
+- Share /alpha directly with testers. The page is unlinked and marked noindex.
+- Setup details and feedback appear in the Contact messages CSV export in /admin/.
+- Feedback also sends a Resend alert to CONTACT_TO_EMAIL with the tester's email as Reply-To.
+- Uses the existing contact_messages table and Cloudflare contact form settings.
+
 Notify Me signup alerts
 - The product-page Notify Me modal saves the address to launch_notifications first.
 - A genuinely new signup then sends an admin alert through Resend. Repeated submissions
