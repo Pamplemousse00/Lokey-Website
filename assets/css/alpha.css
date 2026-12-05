@@ -16,7 +16,7 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
   flex-direction: column;
 }
 
-.alpha-header, .alpha-footer {
+.alpha-header, .alpha-footer-links {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,28 +25,7 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 
 .alpha-header { min-height: 60px; border-bottom: 1px solid var(--line); }
 .alpha-header .brand img { width: 38px; height: 38px; }
-.alpha-header .brand { font-size: 1.25rem; }
-
-.alpha-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid rgba(19, 212, 220, .25);
-  border-radius: 999px;
-  color: #b9e7ea;
-  background: rgba(19, 212, 220, .06);
-  font-size: .78rem;
-  font-weight: 750;
-}
-
-.alpha-badge > span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--aqua);
-  box-shadow: 0 0 12px rgba(19, 212, 220, .6);
-}
+.alpha-header .brand { font-size: clamp(1rem, 4.6vw, 1.25rem); }
 
 .alpha main {
   width: 100%;
@@ -111,7 +90,6 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 .alpha-progress .is-complete .alpha-progress-number { color: var(--aqua); border-color: var(--aqua); }
 
 .alpha-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.alpha-stage .eyebrow { margin-bottom: 7px; }
 .alpha-copy, .alpha-instruction-copy { min-width: 0; }
 
 .alpha-title {
@@ -227,7 +205,7 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 .alpha-form { display: grid; gap: 11px; margin-top: 16px; }
 .alpha-fields { display: grid; gap: 10px; }
 .alpha-vehicle-fields { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr) minmax(0, 1fr); }
-.alpha-form label, .alpha-outcomes legend { font-size: .88rem; font-weight: 740; }
+.alpha-form label { font-size: .88rem; font-weight: 740; }
 .alpha-form input:not([type="radio"]), .alpha-form textarea {
   display: block;
   width: 100%;
@@ -246,11 +224,8 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 .alpha-form input::placeholder, .alpha-form textarea::placeholder { color: #9cacc0; opacity: 1; }
 .alpha-form textarea { resize: vertical; }
 .alpha-optional { margin-left: 4px; color: #aab7c7; font-weight: 500; }
-.alpha-form-note, .alpha-status { margin: 0; font-size: .84rem; }
-.alpha-form-note { color: #aab7c7; }
-.alpha-form-note a { color: #bce7eb; text-decoration: underline; }
 .alpha-security:empty, .alpha-status:empty { display: none; }
-.alpha-status { color: #ffc9a5; }
+.alpha-status { margin: 0; color: #ffc9a5; font-size: .84rem; }
 .alpha-status:not(:empty) { padding: 9px 12px; border-left: 2px solid var(--gold); background: #ffc4280e; }
 
 .alpha-outcomes {
@@ -262,7 +237,6 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
   padding: 0;
   border: 0;
 }
-.alpha-outcomes legend { margin-bottom: 7px; padding: 0; }
 .alpha-outcomes label {
   min-height: 46px;
   display: flex;
@@ -278,7 +252,6 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 .alpha-outcomes input { flex: none; margin: 0; accent-color: var(--aqua); }
 .alpha-outcomes label:has(:checked) { border-color: var(--aqua); background: #123037; }
 
-.alpha-install-count { color: #adbdcf; letter-spacing: .04em; }
 .alpha-instructions { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; counter-reset: instruction; }
 .alpha-instructions li {
   display: flex;
@@ -416,15 +389,17 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 }
 
 .alpha-footer {
-  min-height: 56px;
   padding-block: 5px max(5px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   color: #aab7c7;
   font-size: .82rem;
 }
-.alpha-footer > span, .alpha-footer a { display: inline-flex; align-items: center; gap: 6px; }
+.alpha-footer-links { min-height: 44px; }
+.alpha-footer-links > span, .alpha-footer-links a { display: inline-flex; align-items: center; gap: 6px; }
 .alpha-footer img { filter: invert(.75); }
-.alpha-footer a { min-height: 44px; }
+.alpha-footer-links a { min-height: 44px; }
+.alpha-footer-note { margin: 0 0 8px; }
+.alpha-footer-note a { color: #bce7eb; text-decoration: underline; }
 .alpha-footer a:hover { color: var(--aqua); }
 
 @media (min-width: 375px) {
@@ -495,12 +470,11 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
   .alpha-install > .alpha-visual { grid-row: 1 / 4; }
   .alpha-install > .alpha-instruction-copy { grid-column: 1; grid-row: 2; }
   .alpha-install > .alpha-actions { grid-row: 3; }
-  .alpha-footer { min-height: 70px; }
+  .alpha-footer-links { min-height: 60px; }
 }
 
 @media (min-width: 1100px) {
   .alpha-form input:not([type="radio"]), .alpha-form textarea { padding-inline: 13px; }
-  .alpha-stage .eyebrow { margin-bottom: 15px; }
   .alpha-lead { margin-top: 17px; }
 }
 

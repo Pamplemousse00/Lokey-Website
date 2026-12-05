@@ -5,13 +5,13 @@
   const detailsForm = document.querySelector('#alpha-details');
   const feedbackForm = document.querySelector('#alpha-feedback');
   const panels = [...main.querySelectorAll('[data-stage]')];
+  const footerNotices = document.querySelectorAll('[data-footer-stage]');
   const progress = [...main.querySelectorAll('.alpha-progress li')];
   const securityWidgets = new WeakMap();
   const phases = { welcome: -1, details: 0, install: 1, feedback: 2, done: 3 };
   const instructions = [
     {
       title: 'Open your key fob.',
-      intro: 'Grab your fob, your Lo-Key battery and your vehicle manual.',
       steps: [
         'Follow the battery replacement instructions in your vehicle manual. Some fobs have a backup key you’ll need to slide out first.',
         'Check the code on the old battery. It should say CR2032. Note which way the + side faces before you take it out.'
@@ -23,7 +23,6 @@
     },
     {
       title: 'Swap in Lo-Key.',
-      intro: 'Lo-Key goes right where the old battery sits.',
       steps: [
         'Remove the old battery as shown in your manual. Put Lo-Key in with the + side facing the same way.',
         'Snap the fob closed and put the backup key back if you removed it. Keep the old battery handy in case you need to swap back.'
@@ -35,7 +34,6 @@
     },
     {
       title: 'Try sleep and wake.',
-      intro: 'Pick up the fob and try locking and unlocking as usual first.',
       steps: [
         'If your car unlocks through the door handle, lock it and set the fob down nearby. Leave the fob still for at least 3 minutes and keep other keys out of range.',
         'Try the handle while the fob is still. The door should stay locked. Pick up the fob and try again. The door should unlock as usual.'
@@ -131,8 +129,6 @@
         return item;
       });
       main.querySelector('#install-title').textContent = step.title;
-      main.querySelector('[data-install-count]').textContent = `· ${installIndex + 1} of ${instructions.length}`;
-      main.querySelector('[data-install-intro]').textContent = step.intro;
       main.querySelector('[data-instructions]').replaceChildren(...list);
       main.querySelector('[data-install-tip]').textContent = step.tip;
       main.querySelector('[data-diagram]').dataset.diagram = step.diagram;
@@ -141,6 +137,7 @@
     }
 
     panels.forEach((panel) => { panel.hidden = panel.dataset.stage !== stage; });
+    footerNotices.forEach((notice) => { notice.hidden = notice.dataset.footerStage !== stage; });
     const panel = panels.find((item) => !item.hidden);
     if (focus) {
       window.scrollTo({ top: 0, behavior: 'instant' });
