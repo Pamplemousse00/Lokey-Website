@@ -1,4 +1,4 @@
-html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
+html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top, 0px)); }
 
 .alpha {
   color: var(--white);
@@ -16,46 +16,54 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
   flex-direction: column;
 }
 
-.alpha-header, .alpha-footer-links {
+.alpha-footer-links {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.alpha-header { min-height: 60px; border-bottom: 1px solid var(--line); }
-.alpha-header .brand img { width: 38px; height: 38px; }
-.alpha-header .brand { font-size: clamp(1rem, 4.6vw, 1.25rem); }
-
 .alpha main {
   width: 100%;
   flex: 1;
-  padding-block: 10px 28px;
+  padding-block: 20px 28px;
   background: transparent;
 }
 
-.alpha-progress {
+.alpha-progress-panel {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  list-style: none;
-  margin: 0 0 20px;
-  padding: 5px;
+  gap: 7px;
+  margin-block-start: 10px;
+  padding: 7px;
   border: 1px solid #31465c;
   border-radius: 13px;
   background: #0b1725;
   box-shadow: 0 8px 20px #050c1559;
 }
 
+.alpha-progress-panel .brand { justify-self: start; gap: 8px; font-size: clamp(1rem, 4.6vw, 1.25rem); }
+.alpha-progress-panel .brand img { width: 30px; height: 30px; }
+
+.alpha-progress {
+  --progress-inset: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .alpha-progress li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 38px;
-  padding: 5px;
+  min-height: 42px;
+  padding: 5px var(--progress-inset) 11px;
   border: 1px solid #34465a;
   border-radius: 8px;
   color: #c7d2df;
@@ -88,6 +96,25 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 .alpha-progress li[aria-current] .alpha-progress-number { color: var(--white); background: var(--ink); border-color: var(--ink); }
 .alpha-progress .is-complete { color: #bce7eb; background: #102b34; border-color: #2c727c; }
 .alpha-progress .is-complete .alpha-progress-number { color: var(--aqua); border-color: var(--aqua); }
+
+.alpha-progress .alpha-progress-install[aria-current] { color: var(--white); background: #103640; }
+.alpha-progress .alpha-progress-install[aria-current] .alpha-progress-number {
+  color: var(--ink);
+  background: var(--aqua);
+  border-color: var(--aqua);
+}
+
+.alpha-install-meter {
+  position: absolute;
+  inset: auto var(--progress-inset) 5px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  height: 5px;
+}
+
+.alpha-install-meter > span { border-radius: 3px; background: #4b6074; }
+.alpha-install-meter > .is-lit { background: var(--aqua); box-shadow: 0 0 7px #13d4dc70; }
 
 .alpha-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .alpha-copy, .alpha-instruction-copy { min-width: 0; }
@@ -451,10 +478,11 @@ html:has(body.alpha) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 
 }
 
 @media (min-width: 800px) {
-  .alpha-header { min-height: 70px; }
-  .alpha main { padding-block: 18px 38px; }
-  .alpha-progress { gap: 8px; margin-bottom: 28px; }
-  .alpha-progress li { padding: 7px 12px; gap: 8px; }
+  .alpha-progress-panel { gap: 8px; padding: 9px; }
+  .alpha-progress-panel .brand img { width: 34px; height: 34px; }
+  .alpha main { padding-block: 28px 38px; }
+  .alpha-progress { --progress-inset: 12px; gap: 8px; }
+  .alpha-progress li { min-height: 46px; gap: 8px; }
   .alpha-progress-number { flex-basis: 26px; height: 26px; }
   .alpha-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px clamp(28px, 5vw, 66px); align-items: center; }
   .alpha-title { max-width: 11ch; }

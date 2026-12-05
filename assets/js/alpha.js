@@ -5,8 +5,10 @@
   const detailsForm = document.querySelector('#alpha-details');
   const feedbackForm = document.querySelector('#alpha-feedback');
   const panels = [...main.querySelectorAll('[data-stage]')];
-  const footerNotices = document.querySelectorAll('[data-footer-stage]');
-  const progress = [...main.querySelectorAll('.alpha-progress li')];
+  const detailsNotice = document.querySelector('#details-notice');
+  const progressBar = document.querySelector('.alpha-progress');
+  const progress = progressBar.querySelectorAll('li');
+  const installSegments = progressBar.querySelectorAll('.alpha-install-meter > span');
   const securityWidgets = new WeakMap();
   const phases = { welcome: -1, details: 0, install: 1, feedback: 2, done: 3 };
   const instructions = [
@@ -109,7 +111,7 @@
     stage = next;
     const phase = phases[stage];
     progress.forEach((item, index) => {
-      const skipped = index < phase && index === 1 && skippedInstall;
+      const skipped = index < phase && index === phases.install && skippedInstall;
       const complete = index < phase && !skipped;
       item.classList.toggle('is-complete', complete);
       item.querySelector('.alpha-progress-number').textContent = complete ? '✓' : String(index + 1);
@@ -117,12 +119,17 @@
       if (index === phase) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
+    const reachedInstall = phase >= phases.install && !feedbackOnly;
+    installSegments.forEach((segment, index) => {
+      segment.classList.toggle('is-lit', reachedInstall && index <= installIndex);
+    });
 
     if (stage === 'details') {
       detailsForm.querySelector('[data-details-next]').textContent = feedbackOnly ? 'Continue to feedback' : 'Save and continue';
     }
     if (stage === 'install') {
       const step = instructions[installIndex];
+      progress[phases.install].querySelector('.alpha-progress-state').textContent = `, step ${installIndex + 1} of ${instructions.length}`;
       const list = step.steps.map((instruction) => {
         const item = document.createElement('li');
         item.textContent = instruction;
@@ -137,7 +144,7 @@
     }
 
     panels.forEach((panel) => { panel.hidden = panel.dataset.stage !== stage; });
-    footerNotices.forEach((notice) => { notice.hidden = notice.dataset.footerStage !== stage; });
+    detailsNotice.hidden = stage !== 'details';
     const panel = panels.find((item) => !item.hidden);
     if (focus) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -270,4 +277,5 @@
   });
 
   main.hidden = false;
+  progressBar.hidden = false;
 })();

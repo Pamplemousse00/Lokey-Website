@@ -8,27 +8,29 @@
   <title>Lo-Key Tester Onboarding</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="/assets/css/alpha.css?v=3">
+  <link rel="stylesheet" href="/assets/css/alpha.css?v=4">
   <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
-  <script defer src="/assets/js/alpha.js?v=3"></script>
+  <script defer src="/assets/js/alpha.js?v=4"></script>
 </head>
 <body class="alpha">
   <div class="alpha-frame">
-    <header class="alpha-header">
+    <header class="alpha-progress-panel">
       <a class="brand" href="/" aria-label="Lo-Key Tester Onboarding, Lo-Key home">
         <img src="/assets/logo-mark.svg" alt="" width="34" height="34">
         <span class="brand-name">Lo-Key Tester Onboarding</span>
       </a>
+      <ol class="alpha-progress" aria-label="Setup progress" hidden>
+        <li><span class="alpha-progress-number" aria-hidden="true">1</span>Your details<span class="alpha-progress-state"></span></li>
+        <li class="alpha-progress-install">
+          <span class="alpha-progress-number" aria-hidden="true">2</span>Install<span class="alpha-progress-state"></span>
+          <span class="alpha-install-meter" aria-hidden="true"><span></span><span></span><span></span></span>
+        </li>
+        <li><span class="alpha-progress-number" aria-hidden="true">3</span>Feedback<span class="alpha-progress-state"></span></li>
+      </ol>
     </header>
 
     <noscript><p>Turn on JavaScript to use the Lo-Key setup guide and send feedback.</p></noscript>
     <main id="alpha-main" hidden>
-      <ol class="alpha-progress" aria-label="Setup progress">
-        <li><span class="alpha-progress-number" aria-hidden="true">1</span>Your details<span class="alpha-progress-state"></span></li>
-        <li><span class="alpha-progress-number" aria-hidden="true">2</span>Install<span class="alpha-progress-state"></span></li>
-        <li><span class="alpha-progress-number" aria-hidden="true">3</span>Feedback<span class="alpha-progress-state"></span></li>
-      </ol>
-
       <section class="alpha-stage alpha-welcome" data-stage="welcome" aria-labelledby="welcome-title">
         <div class="alpha-copy">
           <h1 class="alpha-title" id="welcome-title" tabindex="-1">Set up your <span>Lo-Key.</span></h1>
@@ -105,7 +107,7 @@
       <section class="alpha-stage" data-stage="feedback" aria-labelledby="feedback-title" hidden>
         <div class="alpha-copy">
           <h1 class="alpha-title" id="feedback-title" tabindex="-1">How’d it go?</h1>
-          <form class="alpha-form" id="alpha-feedback" method="post" aria-describedby="feedback-notice">
+          <form class="alpha-form" id="alpha-feedback" method="post">
             <fieldset class="alpha-outcomes" aria-label="Setup result">
               <label><input name="outcome" type="radio" value="Works as expected" required><span>Works as expected</span></label>
               <label><input name="outcome" type="radio" value="Works with issues"><span>Works with issues</span></label>
@@ -148,8 +150,7 @@
         <span>Built in Canada <img src="/assets/icon-maple.svg" width="16" height="16" alt=""></span>
         <a href="/contact">Contact Lo-Key</a>
       </div>
-      <p class="alpha-footer-note" id="details-notice" data-footer-stage="details" hidden>We use these details to follow up on your test. <a href="/privacy">Privacy policy</a></p>
-      <p class="alpha-footer-note" id="feedback-notice" data-footer-stage="feedback" hidden>Your name, email and vehicle details go with your feedback.</p>
+      <p class="alpha-footer-note" id="details-notice" hidden>We use these details to follow up on your test. <a href="/privacy">Privacy policy</a></p>
     </footer>
   </div>
 </body>
