@@ -55,29 +55,31 @@
   let tester;
   let savedDetails;
   let securityScript;
+  let securityLoadAttempt = 0;
 
-  function prepareSecurity(form) {
-    if (securityWidgets.has(form)) return securityWidgets.get(form);
-
+  function loadSecurity() {
+    if (typeof window.turnstile?.render === 'function') return Promise.resolve(window.turnstile);
     if (!securityScript) {
       securityScript = new Promise((resolve, reject) => {
-        if (window.turnstile) {
-          window.turnstile.ready(resolve);
-          return;
-        }
+        const callbackName = `loKeyTurnstileLoaded${++securityLoadAttempt}`;
         const script = document.createElement('script');
-        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=${callbackName}`;
         script.async = true;
-        script.onload = () => {
-          if (window.turnstile) window.turnstile.ready(resolve);
-          else {
-            script.remove();
-            reject(new Error('The security check couldn’t load. Try again in a moment.'));
-          }
+        const cleanup = () => {
+          window.clearTimeout(timeout);
+          delete window[callbackName];
         };
-        script.onerror = () => {
+        const fail = () => {
+          cleanup();
           script.remove();
           reject(new Error('The security check couldn’t load. Try again in a moment.'));
+        };
+        const timeout = window.setTimeout(fail, 10000);
+        script.onerror = fail;
+        window[callbackName] = () => {
+          if (typeof window.turnstile?.render !== 'function') return fail();
+          cleanup();
+          resolve(window.turnstile);
         };
         document.head.append(script);
       }).catch((error) => {
@@ -85,22 +87,51 @@
         throw error;
       });
     }
+    return securityScript;
+  }
 
-    const widget = securityScript.then(() => {
+  function prepareSecurity(form) {
+    if (securityWidgets.has(form)) return securityWidgets.get(form);
+
+    const widget = loadSecurity().then((turnstile) => {
       const container = form.querySelector('.alpha-security');
-      return window.turnstile.render(container, {
+      const state = { turnstile, id: null, complete: null };
+      state.id = turnstile.render(container, {
         sitekey: window.LO_KEY_TURNSTILE_SITE_KEY,
         action: 'contact_submit',
         theme: 'dark',
         size: 'compact',
-        appearance: 'interaction-only'
+        appearance: 'interaction-only',
+        callback: (token) => state.complete?.(token),
+        'timeout-callback': () => state.complete?.(),
+        'error-callback': () => {
+          state.complete?.();
+          return true;
+        }
       });
+      if (!state.id) throw new Error('The security check couldn’t start. Please try again.');
+      return state;
     }).catch((error) => {
       securityWidgets.delete(form);
       throw error;
     });
     securityWidgets.set(form, widget);
     return widget;
+  }
+
+  function securityToken(widget) {
+    const token = widget.turnstile.getResponse(widget.id);
+    if (token) return Promise.resolve(token);
+
+    return new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => widget.complete(), 20000);
+      widget.complete = (responseToken) => {
+        window.clearTimeout(timeout);
+        widget.complete = null;
+        if (responseToken) resolve(responseToken);
+        else reject(new Error('The security check didn’t finish. Please try again.'));
+      };
+    });
   }
 
   function setStatus(form, message) {
@@ -120,7 +151,7 @@
       else item.removeAttribute('aria-current');
     });
     if (stage === 'details') {
-      detailsForm.querySelector('[data-details-next]').textContent = feedbackOnly ? 'Continue to feedback' : 'Save and continue';
+      detailsForm.querySelector('[data-details-next]').textContent = feedbackOnly ? 'Continue to feedback' : 'Continue';
     }
     if (stage === 'install') {
       const step = instructions[installIndex];
@@ -157,15 +188,13 @@
   async function send(form, payload) {
     const buttons = [...form.querySelectorAll('button')];
     buttons.forEach((button) => { button.disabled = true; });
-    setStatus(form, 'Sending…');
-    let widgetId;
-    let attempted = false;
+    setStatus(form, 'Checking security…');
+    let widget;
 
     try {
-      widgetId = await prepareSecurity(form);
-      const token = window.turnstile.getResponse(widgetId);
-      if (!token) throw new Error('The security check is still running. Give it a moment, then try again.');
-      attempted = true;
+      widget = await prepareSecurity(form);
+      const token = await securityToken(widget);
+      setStatus(form, 'Sending…');
       const response = await fetch(window.LO_KEY_CONTACT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -183,7 +212,14 @@
       setStatus(form, message);
       return null;
     } finally {
-      if (attempted) window.turnstile.reset(widgetId);
+      if (widget) {
+        try {
+          widget.turnstile.reset(widget.id);
+        } catch {
+          securityWidgets.delete(form);
+          form.querySelector('.alpha-security').replaceChildren();
+        }
+      }
       buttons.forEach((button) => { button.disabled = false; });
     }
   }

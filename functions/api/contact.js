@@ -73,7 +73,7 @@ export async function onRequestPost(context) {
   const orderNumber = alphaSubmission ? null : textField(data.orderNumber, 50) || null;
   let vehicle = textField(data.vehicle, 140) || null;
   let message = textField(data.message, 2500);
-  const pageUrl = alphaSubmission ? "/alpha" : textField(data.pageUrl, 500) || null;
+  const pageUrl = alphaSubmission ? "/tester" : textField(data.pageUrl, 500) || null;
   const userAgent = textField(context.request.headers.get("User-Agent"), 500) || null;
 
   if (name.length < (alphaSubmission ? 1 : 2)) return json({ success: false, error: "Please enter your name." }, 400);
