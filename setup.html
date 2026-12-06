@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050c15">
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>Lo-Key Tester Onboarding</title>
+  <title>Lo-Key Setup</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="/assets/css/alpha.css?v=5">
+  <link rel="stylesheet" href="/assets/css/alpha.css?v=6">
   <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
-  <script defer src="/assets/js/alpha.js?v=6"></script>
+  <script defer src="/assets/js/alpha.js?v=7"></script>
 </head>
 <body class="alpha">
   <div class="alpha-frame">
     <header class="alpha-progress-panel">
-      <a class="brand" href="/" aria-label="Lo-Key Tester Onboarding, Lo-Key home">
+      <a class="brand" href="/" aria-label="Lo-Key Setup, Lo-Key home">
         <img src="/assets/logo-mark.svg" alt="" width="34" height="34">
-        <span class="brand-name">Lo-Key Tester Onboarding</span>
+        <span class="brand-name">Lo-Key Setup</span>
       </a>
       <ol class="alpha-progress" aria-label="Setup progress" hidden>
         <li><span class="alpha-progress-number" aria-hidden="true">1</span>Your details<span class="alpha-progress-state"></span></li>
@@ -47,31 +47,31 @@
         </div>
       </section>
 
-      <section class="alpha-stage" data-stage="details" aria-labelledby="details-title" hidden>
+      <section class="alpha-stage alpha-form-stage" data-stage="details" aria-labelledby="details-title" hidden>
         <div class="alpha-copy">
           <h1 class="alpha-title" id="details-title" tabindex="-1">What do you drive?</h1>
           <p class="alpha-lead">Tell us about yourself and your vehicle so we can match your feedback to your setup.</p>
-          <form class="alpha-form" id="alpha-details" method="post" aria-describedby="details-notice">
-            <div class="alpha-fields alpha-contact-fields">
-              <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
-              <label>Email address<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
-            </div>
-            <div class="alpha-fields alpha-vehicle-fields">
-              <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2022" required></label>
-              <label>Make<input name="make" maxlength="60" placeholder="Toyota" required></label>
-              <label>Model<input name="model" maxlength="60" placeholder="RAV4" required></label>
-            </div>
-            <div class="alpha-security"></div>
-            <p class="alpha-status" role="status"></p>
-            <div class="alpha-actions">
-              <button class="btn btn-primary" type="submit"><span data-details-next>Continue</span> <span aria-hidden="true">→</span></button>
-              <button class="btn btn-secondary" type="button" data-action="back">Back</button>
-            </div>
-          </form>
         </div>
         <figure class="alpha-visual alpha-photo">
           <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
         </figure>
+        <form class="alpha-form" id="alpha-details" method="post" aria-describedby="details-notice">
+          <div class="alpha-fields alpha-contact-fields">
+            <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+          </div>
+          <div class="alpha-fields alpha-vehicle-fields">
+            <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2022" required></label>
+            <label>Make<input name="make" maxlength="60" placeholder="Toyota" required></label>
+            <label>Model<input name="model" maxlength="60" placeholder="RAV4" required></label>
+          </div>
+          <div class="alpha-security"></div>
+          <p class="alpha-status" role="status"></p>
+          <div class="alpha-actions alpha-step-actions">
+            <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+            <button class="btn btn-primary" type="submit"><span data-details-next>Continue</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
       </section>
 
       <section class="alpha-stage alpha-install" data-stage="install" aria-labelledby="install-title" hidden>
@@ -97,38 +97,38 @@
           <ol class="alpha-instructions" data-instructions></ol>
           <p class="alpha-tip" data-install-tip></p>
         </div>
-        <div class="alpha-actions">
-          <button class="btn btn-primary" type="button" data-action="install-next"><span data-install-next></span> <span aria-hidden="true">→</span></button>
-          <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+        <div class="alpha-actions alpha-step-actions">
           <button class="alpha-text-button" type="button" data-action="stuck">I’m stuck</button>
+          <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+          <button class="btn btn-primary" type="button" data-action="install-next"><span data-install-next></span> <span aria-hidden="true">→</span></button>
         </div>
       </section>
 
-      <section class="alpha-stage" data-stage="feedback" aria-labelledby="feedback-title" hidden>
+      <section class="alpha-stage alpha-form-stage" data-stage="feedback" aria-labelledby="feedback-title" hidden>
         <div class="alpha-copy">
           <h1 class="alpha-title" id="feedback-title" tabindex="-1">How’d it go?</h1>
-          <form class="alpha-form" id="alpha-feedback" method="post">
-            <fieldset class="alpha-outcomes" aria-label="Setup result">
-              <label><input name="outcome" type="radio" value="Works as expected" required><span>Works as expected</span></label>
-              <label><input name="outcome" type="radio" value="Works with issues"><span>Works with issues</span></label>
-              <label><input name="outcome" type="radio" value="Couldn’t finish setup"><span>Couldn’t finish setup</span></label>
-              <label><input name="outcome" type="radio" value="Something else"><span>Something else</span></label>
-            </fieldset>
-            <label>Anything else? <span class="alpha-optional">Optional</span>
-              <textarea name="notes" rows="3" maxlength="2200" placeholder="A snug fit? A fob that didn’t wake? An idea for us?"></textarea>
-            </label>
-            <div class="alpha-security"></div>
-            <p class="alpha-status" role="status"></p>
-            <div class="alpha-actions">
-              <button class="btn btn-primary" type="submit">Send feedback <span aria-hidden="true">→</span></button>
-              <button class="btn btn-secondary" type="button" data-action="back">Back</button>
-            </div>
-          </form>
         </div>
         <figure class="alpha-visual alpha-exploded">
           <img src="/assets/exploded-lokey.webp" width="1672" height="941" alt="Exploded view of the Lo-Key battery showing the coin cell and motion-sensing circuit">
           <figcaption>Inside Lo-Key</figcaption>
         </figure>
+        <form class="alpha-form" id="alpha-feedback" method="post">
+          <fieldset class="alpha-outcomes" aria-label="Setup result">
+            <label><input name="outcome" type="radio" value="Works as expected" required><span>Works as expected</span></label>
+            <label><input name="outcome" type="radio" value="Works with issues"><span>Works with issues</span></label>
+            <label><input name="outcome" type="radio" value="Couldn’t finish setup"><span>Couldn’t finish setup</span></label>
+            <label><input name="outcome" type="radio" value="Something else"><span>Something else</span></label>
+          </fieldset>
+          <label>Anything else? <span class="alpha-optional">Optional</span>
+            <textarea name="notes" rows="3" maxlength="2200" placeholder="A snug fit? A fob that didn’t wake? An idea for us?"></textarea>
+          </label>
+          <div class="alpha-security"></div>
+          <p class="alpha-status" role="status"></p>
+          <div class="alpha-actions alpha-step-actions">
+            <button class="btn btn-secondary" type="button" data-action="back">Back</button>
+            <button class="btn btn-primary" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
       </section>
 
       <section class="alpha-stage alpha-done" data-stage="done" aria-labelledby="done-title" hidden>

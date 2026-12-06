@@ -203,8 +203,13 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 }
 
 .alpha-product figcaption strong { color: var(--aqua); }
-.alpha-photo, .alpha-exploded { display: none; }
-.alpha-photo img, .alpha-exploded img, .alpha-test-graphic { width: 100%; height: 100%; object-fit: cover; }
+.alpha-photo img, .alpha-exploded img, .alpha-test-graphic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .alpha-exploded { background: #fff; }
 .alpha-exploded img { object-fit: contain; }
 .alpha-exploded figcaption { color: var(--ink-3); }
@@ -219,6 +224,15 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 .alpha-actions .btn-primary { min-height: 48px; width: 100%; justify-content: space-between; }
 .alpha-actions .btn-secondary, .alpha-text-button { min-height: 44px; }
 .alpha-actions .btn:disabled { cursor: wait; opacity: .62; transform: none; }
+.alpha-step-actions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px 10px;
+}
+.alpha-step-actions .btn { min-height: 48px; padding-inline: clamp(12px, 4vw, 22px); }
+.alpha-actions.alpha-step-actions .btn-primary { width: 100%; min-width: 0; text-align: left; }
+.alpha-step-actions .alpha-text-button { grid-column: 1 / -1; justify-self: start; }
 .alpha-text-button {
   padding: 0 4px;
   border: 0;
@@ -231,7 +245,7 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 }
 .alpha-text-button:hover { text-decoration: underline; }
 
-.alpha-form { display: grid; gap: 11px; margin-top: 16px; }
+.alpha-form { display: grid; gap: 11px; min-width: 0; }
 .alpha-fields { display: grid; gap: 10px; }
 .alpha-vehicle-fields { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr) minmax(0, 1fr); }
 .alpha-form label { font-size: .88rem; font-weight: 740; }
@@ -436,40 +450,18 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 }
 
 @media (max-width: 799px) {
-  .alpha-product, .alpha-diagram {
-    max-width: 500px;
-    min-height: 100px;
+  .alpha main { display: grid; }
+  .alpha-stage { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+  .alpha-install { grid-template-rows: auto minmax(min-content, 1fr) auto auto; }
+  .alpha-visual {
+    min-height: clamp(146px, 21svh, 220px);
     aspect-ratio: auto;
-    border-radius: var(--radius-sm);
+    border-radius: 18px;
   }
-  .alpha-product { grid-template-columns: minmax(0, 1fr) 47%; }
-  .alpha-product-rings { left: 77%; width: 30%; }
-  .alpha-product > img {
-    grid-area: 1 / 2;
-    width: min(86%, 126px);
-    margin: 0 auto;
-    filter: drop-shadow(0 6px 10px #0008);
-  }
-  .alpha-product figcaption {
-    position: static;
-    grid-area: 1 / 1;
-    display: grid;
-    gap: 2px;
-    padding: 0 0 0 14px;
-    border: 0;
-  }
-  .alpha-product figcaption strong { font-size: 1.02rem; }
-  .alpha-diagram { grid-template-columns: 48% 1fr; }
-  .alpha-diagram figcaption {
-    position: static;
-    grid-column: 2;
-    padding: 8px 10px 8px 0;
-    font-size: .79rem;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .alpha-open-graphic, .alpha-swap-graphic { inset: 4px auto 4px 0; width: min(48%, 175px); }
-  .alpha-diagram[data-diagram="test"] { display: none; }
+  .alpha-product { min-height: clamp(200px, 27svh, 300px); }
+  .alpha-product > img { width: min(76%, 330px); }
+  .alpha-photo img, .alpha-test-graphic { object-position: center 58%; }
+  .alpha-open-graphic, .alpha-swap-graphic { width: min(82%, 260px); margin-inline: auto; }
 }
 
 @media (min-width: 540px) {
@@ -491,10 +483,12 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   .alpha-stage > .alpha-copy { grid-column: 1; grid-row: 1; }
   .alpha-stage > .alpha-visual { grid-column: 2; grid-row: 1; }
   .alpha-stage > .alpha-actions { grid-column: 1; grid-row: 2; align-self: start; }
+  .alpha-form-stage > .alpha-form { grid-column: 1; grid-row: 2; }
+  .alpha-form-stage > .alpha-copy { align-self: end; }
+  .alpha-form-stage > .alpha-visual { grid-row: 1 / 3; }
   .alpha-welcome, .alpha-done { grid-template-rows: minmax(min-content, 1fr) minmax(min-content, .62fr); }
   .alpha-welcome > .alpha-copy, .alpha-done > .alpha-copy { align-self: end; }
   .alpha-welcome > .alpha-visual, .alpha-done > .alpha-visual { grid-row: 1 / 3; }
-  .alpha-photo, .alpha-exploded { display: grid; }
   .alpha-visual { max-width: 460px; aspect-ratio: 1.55; justify-self: center; }
   .alpha-install { grid-template-rows: auto auto 1fr; row-gap: 17px; }
   .alpha-install > .alpha-visual { grid-row: 1 / 4; }

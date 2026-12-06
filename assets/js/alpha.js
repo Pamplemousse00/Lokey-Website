@@ -51,7 +51,6 @@
   let installIndex = 0;
   let feedbackOnly = false;
   let skippedInstall = false;
-  let stuckOn = '';
   let tester;
   let savedDetails;
   let securityScript;
@@ -253,8 +252,7 @@
       ...tester,
       topic: 'Alpha tester feedback',
       outcome: data.get('outcome'),
-      notes: data.get('notes'),
-      installStep: stuckOn
+      notes: data.get('notes')
     });
     if (!result) return;
     main.querySelector('[data-confirmation]').textContent = result.queued
@@ -272,7 +270,6 @@
         feedbackOnly = button.dataset.action === 'feedback-only';
         skippedInstall = feedbackOnly;
         installIndex = 0;
-        stuckOn = '';
         setStatus(detailsForm, '');
         showStage('details');
         break;
@@ -281,21 +278,18 @@
           installIndex += 1;
           showStage('install');
         } else {
+          if (skippedInstall) feedbackForm.elements.outcome.value = '';
           skippedInstall = false;
-          if (stuckOn) feedbackForm.elements.outcome.value = '';
-          stuckOn = '';
           showStage('feedback');
         }
         break;
       case 'stuck':
-        stuckOn = instructions[installIndex].title;
         skippedInstall = true;
         feedbackForm.elements.outcome.value = 'Couldn’t finish setup';
         showStage('feedback');
         break;
       case 'another':
         feedbackForm.reset();
-        stuckOn = '';
         showStage('feedback');
         break;
       case 'back':
