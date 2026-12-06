@@ -166,28 +166,31 @@ export async function onRequestPost(context) {
     }, 202);
   }
 
-  const subject = `[Lo-Key website] ${topic} — ${name}`;
+  const subject = alphaFeedback ? `Tester Feedback -- ${name}` : `[Lo-Key website] ${topic} — ${name}`;
+  const emailFields = [
+    ["Name", name],
+    ["Email", email],
+    ...(alphaFeedback ? [] : [
+      ["Topic", topic],
+      ["Order number", orderNumber || "Not provided"],
+    ]),
+    ["Vehicle", vehicle || "Not provided"],
+    ["Submitted", emailDate(submittedAt)],
+  ];
   const textBody = [
-    `Name: ${name}`,
-    `Email: ${email}`,
-    `Topic: ${topic}`,
-    `Order number: ${orderNumber || "Not provided"}`,
-    `Vehicle: ${vehicle || "Not provided"}`,
-    `Submitted: ${emailDate(submittedAt)}`,
+    ...emailFields.map(([label, value]) => `${label}: ${value}`),
     `Page: ${pageUrl || "Not provided"}`,
     "",
     message,
   ].join("\n");
 
+  const htmlRows = emailFields.map(([label, value]) =>
+    `<tr><th align="left">${label}</th><td>${escapeHtml(value)}</td></tr>`
+  ).join("\n      ");
   const htmlBody = `
     <h2>New Lo-Key website message</h2>
     <table cellpadding="6" cellspacing="0" style="border-collapse:collapse">
-      <tr><th align="left">Name</th><td>${escapeHtml(name)}</td></tr>
-      <tr><th align="left">Email</th><td>${escapeHtml(email)}</td></tr>
-      <tr><th align="left">Topic</th><td>${escapeHtml(topic)}</td></tr>
-      <tr><th align="left">Order number</th><td>${escapeHtml(orderNumber || "Not provided")}</td></tr>
-      <tr><th align="left">Vehicle</th><td>${escapeHtml(vehicle || "Not provided")}</td></tr>
-      <tr><th align="left">Submitted</th><td>${escapeHtml(emailDate(submittedAt))}</td></tr>
+      ${htmlRows}
     </table>
     <h3>Message</h3>
     <p style="white-space:pre-wrap">${escapeHtml(message)}</p>`;
