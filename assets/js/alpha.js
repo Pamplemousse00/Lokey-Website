@@ -40,7 +40,7 @@
         'If your car unlocks through the door handle, lock it and set the fob down nearby. Leave the fob still for at least 3 minutes and keep other keys out of range.',
         'Try the handle while the fob is still. The door should stay locked. Pick up the fob and try again. The door should unlock as usual.'
       ],
-      tip: 'If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
+      tip: 'Keep the original battery with you or attached to your key fob so you always have a backup. If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
       diagram: 'test',
       caption: 'Set it down to sleep. Pick it up to wake.',
       next: 'Share feedback'
