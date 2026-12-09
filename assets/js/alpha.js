@@ -26,7 +26,7 @@
       title: 'Swap in Lo-Key.',
       steps: [
         'Remove the old battery as shown in your manual. Put Lo-Key in with the + side facing the same way.',
-        'Snap the fob closed and put the backup key back if you removed it. Keep the old battery handy in case you need to swap back.'
+        'Snap the fob closed and put the backup key back if you removed it.'
       ],
       tip: 'If the battery or cover won’t fit, stop and put the old battery back. Keep both batteries away from children.',
       diagram: 'swap',
@@ -47,12 +47,11 @@
     {
       title: 'Pack your backup battery.',
       steps: [
-        'Put your key fob in the small bag we included.',
-        'Wrap the original battery separately so it can’t touch metal, then put it in the same bag.'
+        'Put your key fob in the small bag we included and tuck the original battery behind it.'
       ],
       tip: 'Keep the bag with you whenever you take your key fob. If you need to swap back, the original battery is right there.',
       diagram: 'backup',
-      caption: 'Your key fob and backup battery in the included bag.',
+      caption: 'Slide the original battery into the bag.',
       next: 'Backup packed'
     }
   ];
