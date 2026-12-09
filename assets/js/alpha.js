@@ -8,7 +8,6 @@
   const detailsNotice = document.querySelector('#details-notice');
   const progressBar = document.querySelector('.alpha-progress');
   const progress = progressBar.querySelectorAll('li');
-  const installSegments = progressBar.querySelectorAll('.alpha-install-meter > span');
   const securityWidgets = new WeakMap();
   const phases = { welcome: -1, details: 0, install: 1, feedback: 2, done: 3 };
   const instructions = [
@@ -40,12 +39,26 @@
         'If your car unlocks through the door handle, lock it and set the fob down nearby. Leave the fob still for at least 3 minutes and keep other keys out of range.',
         'Try the handle while the fob is still. The door should stay locked. Pick up the fob and try again. The door should unlock as usual.'
       ],
-      tip: 'Keep the original battery with you or attached to your key fob so you always have a backup. If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
+      tip: 'If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
       diagram: 'test',
       caption: 'Set it down to sleep. Pick it up to wake.',
-      next: 'Share feedback'
+      next: 'Pack my backup'
+    },
+    {
+      title: 'Pack your backup battery.',
+      steps: [
+        'Put your key fob in the small bag we included.',
+        'Wrap the original battery separately so it can’t touch metal, then put it in the same bag.'
+      ],
+      tip: 'Keep the bag with you whenever you take your key fob. If you need to swap back, the original battery is right there.',
+      diagram: 'backup',
+      caption: 'Your key fob and backup battery in the included bag.',
+      next: 'Backup packed'
     }
   ];
+
+  const installSegments = instructions.map(() => document.createElement('span'));
+  progressBar.querySelector('.alpha-install-meter').replaceChildren(...installSegments);
 
   let stage = 'welcome';
   let installIndex = 0;

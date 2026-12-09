@@ -109,7 +109,8 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   position: absolute;
   inset: auto var(--progress-inset) 5px;
   display: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 3px;
   height: 5px;
 }
@@ -350,7 +351,7 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   background-size: 25px 25px;
   mask-image: radial-gradient(ellipse at center, #000, transparent 77%);
 }
-.alpha-open-graphic, .alpha-swap-graphic {
+.alpha-open-graphic, .alpha-swap-graphic, .alpha-backup-graphic {
   position: absolute;
   inset: 0 0 27px;
   display: none;
@@ -358,7 +359,8 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   container-type: inline-size;
 }
 .alpha-diagram[data-diagram="open"] .alpha-open-graphic,
-.alpha-diagram[data-diagram="swap"] .alpha-swap-graphic { display: grid; }
+.alpha-diagram[data-diagram="swap"] .alpha-swap-graphic,
+.alpha-diagram[data-diagram="backup"] .alpha-backup-graphic { display: grid; }
 .alpha-fob {
   position: absolute;
   display: grid;
@@ -434,6 +436,41 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 .alpha-diagram[data-diagram="test"] .alpha-test-graphic { display: block; }
 .alpha-diagram[data-diagram="test"] figcaption { text-shadow: 0 2px 4px #000; }
 
+.alpha-backup-graphic { inset-block-end: 42px; }
+.alpha-backup-bag {
+  position: relative;
+  width: min(76%, 246px);
+  height: min(80%, 185px);
+  border: 1px solid #81b9c4;
+  border-radius: 8px 8px 15px 15px;
+  background: linear-gradient(140deg, #8de8ee26, #76d7e008);
+  box-shadow: inset 0 0 0 4px #c4faff0d, 0 12px 18px #0004;
+}
+.alpha-backup-bag::before {
+  position: absolute;
+  inset: 9px 0 auto;
+  height: 5px;
+  border-block: 1px solid #81b9c4;
+  content: '';
+}
+.alpha-backup-bag .alpha-fob-cover { top: 23%; left: 23%; width: auto; height: 65%; transform: rotate(-16deg); }
+.alpha-backup-bag .alpha-fob-cover i { height: clamp(4px, 1.8cqw, 9px); }
+.alpha-backup-wrap {
+  position: absolute;
+  top: 54%;
+  right: 13%;
+  display: grid;
+  width: min(31%, 66px);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translateY(-42%) rotate(8deg);
+  border: 1px dashed #add1d7;
+  border-radius: 5px;
+  background: #83c8d02b;
+}
+.alpha-backup-wrap .alpha-cell { position: static; width: 70%; height: auto; aspect-ratio: 1; transform: none; box-shadow: 0 3px 0 #546673; }
+.alpha-backup-wrap .alpha-cell b { font-size: clamp(.75rem, 4.8cqw, 1.3rem); }
+
 .alpha-check {
   display: grid;
   width: 44px;
@@ -477,7 +514,7 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   .alpha-product { min-height: clamp(200px, 27svh, 300px); }
   .alpha-product > img { width: min(76%, 330px); }
   .alpha-photo img, .alpha-test-graphic { object-position: center 58%; }
-  .alpha-open-graphic, .alpha-swap-graphic { width: min(82%, 260px); margin-inline: auto; }
+  .alpha-open-graphic, .alpha-swap-graphic, .alpha-backup-graphic { width: min(82%, 260px); margin-inline: auto; }
 }
 
 @media (min-width: 540px) {
