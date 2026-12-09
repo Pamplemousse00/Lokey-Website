@@ -2,13 +2,7 @@
   "version": 1,
   "include": [
     "/api/*",
-    "/.well-known/api-catalog",
-    "/alpha",
-    "/alpha/",
-    "/alpha.html",
-    "/tester",
-    "/tester/",
-    "/tester.html"
+    "/.well-known/api-catalog"
   ],
   "exclude": []
 }
