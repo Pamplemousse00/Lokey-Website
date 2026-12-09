@@ -1,0 +1,108 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  color: var(--white);
+  background: #050c15;
+}
+
+.not-found-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--line);
+}
+
+.not-found-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+}
+
+.not-found-support {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.not-found-support span,
+.not-found-support:hover,
+.not-found-copy h1 span { color: var(--aqua); }
+
+.not-found a:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 4px;
+}
+
+.not-found-main {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  padding-block: clamp(40px, 8vw, 96px) max(40px, env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(ellipse at 75% 48%, var(--ink-3), var(--ink) 50%, #050c15 86%);
+}
+
+.not-found-layout {
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.not-found-copy .h1 {
+  max-width: 12ch;
+  font-size: clamp(2.8rem, 6vw, 5.2rem);
+  text-wrap: balance;
+}
+
+.not-found-copy .h1 span { display: block; }
+.not-found-copy .lead { max-width: 32ch; }
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.not-found-art {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #314c5d;
+  border-radius: var(--radius);
+  background: var(--ink-2);
+  box-shadow: var(--shadow);
+}
+
+.not-found-art img {
+  width: 100%;
+  height: auto;
+  filter: brightness(1.22);
+}
+
+.not-found-signal {
+  position: absolute;
+  left: 42.4%;
+  top: 78.6%;
+  width: 12%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #13d4dc75;
+  border-radius: 50%;
+  box-shadow: 0 0 18px #13d4dc2e, inset 0 0 14px #13d4dc2e;
+}
+
+.not-found-signal::after {
+  content: '';
+  position: absolute;
+  inset: -36%;
+  border: 1px dashed #13d4dc57;
+  border-radius: inherit;
+}
+
+@media (min-width: 800px) {
+  .not-found-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .not-found-nav { min-height: 80px; }
+}
