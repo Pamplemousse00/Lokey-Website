@@ -441,32 +441,45 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 .alpha-diagram[data-diagram="test"] .alpha-test-graphic { display: block; }
 .alpha-diagram[data-diagram="test"] figcaption { text-shadow: 0 2px 4px #000; }
 
+.alpha-diagram[data-diagram="backup"] { min-height: clamp(206px, 30svh, 280px); }
 .alpha-backup-graphic { inset-block-end: 42px; }
 .alpha-backup-pack {
   position: relative;
-  height: min(92%, 204px);
+  height: min(72%, 204px);
   aspect-ratio: 2 / 3;
-  transform: translateX(-42%);
+  transform: translate(-30%, 14%);
 }
 .alpha-backup-bag {
   position: relative;
   height: 100%;
   border: 1px solid #81b9c4;
-  border-radius: 5px 5px 9px 9px;
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
   background: linear-gradient(140deg, #8de8ee26, #76d7e008);
   box-shadow: inset 0 0 0 4px #c4faff0d, 0 12px 18px #0004;
 }
-.alpha-backup-bag::before {
+.alpha-backup-bag::before,
+.alpha-backup-bag::after {
   position: absolute;
-  inset: 8% 0 auto;
-  height: 5px;
-  border-block: 1px solid #81b9c4;
   content: '';
 }
+.alpha-backup-bag::before {
+  inset: -6% -1px auto;
+  height: 14%;
+  border: 1px solid #81b9c4;
+  border-bottom-color: #a3d1d8;
+  border-radius: 50%;
+  background: linear-gradient(#0c1e2b, #1a3848);
+}
+.alpha-backup-bag::after {
+  inset: 12% 0 auto;
+  height: 5px;
+  border-block: 1px solid #81b9c480;
+}
 .alpha-backup-bag .alpha-fob-cover {
-  z-index: 1;
+  z-index: 2;
   top: 21%;
-  left: 18%;
+  left: 15%;
   width: auto;
   height: 68%;
   transform: rotate(-9deg);
@@ -474,26 +487,35 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
 }
 .alpha-backup-bag .alpha-fob-cover i { height: 10%; }
 .alpha-backup-pack .alpha-cell {
-  inset: 50% auto auto 140%;
-  width: 44%;
+  inset: -28.5% auto auto 121%;
+  width: 40%;
   height: auto;
   aspect-ratio: 1;
-  transform: translateY(-50%);
+  transform: none;
   box-shadow: 0 3px 0 #546673;
 }
 .alpha-backup-pack .alpha-cell b { font-size: .85rem; }
-.alpha-backup-pack .alpha-diagram-arrow {
+.alpha-backup-pack .alpha-backup-destination {
+  inset: 46% auto auto 51%;
+  border: 1px dashed #87c9cc;
+  color: #b9e3e4;
+  background: #79c5c626;
+  box-shadow: none;
+}
+.alpha-backup-arrow {
+  z-index: 3;
   position: absolute;
-  top: 50%;
-  left: 102%;
-  width: 29%;
-  transform: translateY(-50%) rotate(180deg);
+  top: -21%;
+  left: 64%;
+  width: 55%;
+  color: var(--aqua);
+  filter: drop-shadow(0 0 5px #13d4dc65);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .alpha-backup-pack .alpha-diagram-arrow { animation: alpha-arrow-into-bag 700ms ease-out 2; }
+  .alpha-backup-arrow { animation: alpha-arrow-into-bag 700ms ease-out 2; }
 }
 @keyframes alpha-arrow-into-bag {
-  from { translate: 5px; opacity: .45; }
+  from { translate: 5px -3px; opacity: .45; }
   to { translate: 0; opacity: 1; }
 }
 
@@ -574,6 +596,7 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   .alpha-visual { max-width: 460px; aspect-ratio: 1.55; justify-self: center; }
   .alpha-install { grid-template-rows: auto auto 1fr; row-gap: 17px; }
   .alpha-install > .alpha-visual { grid-row: 1 / 4; }
+  .alpha-diagram[data-diagram="backup"] { min-height: 324px; }
   .alpha-install > .alpha-instruction-copy { grid-column: 1; grid-row: 2; }
   .alpha-install > .alpha-actions { grid-row: 3; }
   .alpha-footer-links { min-height: 60px; }

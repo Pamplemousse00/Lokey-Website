@@ -51,7 +51,7 @@
       ],
       tip: 'Keep the bag with you whenever you take your key fob. If you need to swap back, the original battery is right there.',
       diagram: 'backup',
-      caption: 'Slide the original battery into the bag.',
+      caption: 'Slide the battery in through the open top.',
       next: 'Backup packed'
     }
   ];
