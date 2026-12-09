@@ -8,7 +8,6 @@
   const detailsNotice = document.querySelector('#details-notice');
   const progressBar = document.querySelector('.alpha-progress');
   const progress = progressBar.querySelectorAll('li');
-  const installSegments = progressBar.querySelectorAll('.alpha-install-meter > span');
   const securityWidgets = new WeakMap();
   const phases = { welcome: -1, details: 0, install: 1, feedback: 2, done: 3 };
   const instructions = [
@@ -27,7 +26,7 @@
       title: 'Swap in Lo-Key.',
       steps: [
         'Remove the old battery as shown in your manual. Put Lo-Key in with the + side facing the same way.',
-        'Snap the fob closed and put the backup key back if you removed it. Keep the old battery handy in case you need to swap back.'
+        'Snap the fob closed and put the backup key back if you removed it.'
       ],
       tip: 'If the battery or cover won’t fit, stop and put the old battery back. Keep both batteries away from children.',
       diagram: 'swap',
@@ -40,12 +39,25 @@
         'If your car unlocks through the door handle, lock it and set the fob down nearby. Leave the fob still for at least 3 minutes and keep other keys out of range.',
         'Try the handle while the fob is still. The door should stay locked. Pick up the fob and try again. The door should unlock as usual.'
       ],
-      tip: 'Keep the original battery with you or attached to your key fob so you always have a backup. If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
+      tip: 'If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
       diagram: 'test',
       caption: 'Set it down to sleep. Pick it up to wake.',
-      next: 'Share feedback'
+      next: 'Pack my backup'
+    },
+    {
+      title: 'Pack your backup battery.',
+      steps: [
+        'Put your key fob in the small bag we included and tuck the original battery behind it.'
+      ],
+      tip: 'Keep the bag with you whenever you take your key fob. If you need to swap back, the original battery is right there.',
+      diagram: 'backup',
+      caption: 'Slide the original battery into the bag.',
+      next: 'Backup packed'
     }
   ];
+
+  const installSegments = instructions.map(() => document.createElement('span'));
+  progressBar.querySelector('.alpha-install-meter').replaceChildren(...installSegments);
 
   let stage = 'welcome';
   let installIndex = 0;
