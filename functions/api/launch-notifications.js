@@ -1,5 +1,6 @@
 import { emailDate } from "../_lib/email-date.js";
 import { json, methodNotAllowed, readJson, textField } from "../_lib/http.js";
+import { getNotifyEmailConfig } from "../_lib/notify-email.js";
 import { checkRateLimit, verifyTurnstile } from "../_lib/security.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,15 +12,8 @@ const escapeHtml = (value) => String(value ?? "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&#039;");
 
-const adminAlertConfig = (env) => ({
-  apiKey: String(env.RESEND_API_KEY || "").trim(),
-  from: String(env.LAUNCH_NOTIFY_FROM_EMAIL || env.CONTACT_FROM_EMAIL || "").trim(),
-  to: [...new Set(String(env.LAUNCH_NOTIFY_TO_EMAIL || env.CONTACT_TO_EMAIL || "neerajsbb@gmail.com")
-    .split(/[,;\n]+/).map(address => address.trim().toLowerCase()).filter(Boolean))],
-});
-
 async function sendAdminSignupAlert({ env, notificationId, email, subscribedAt, pageUrl, subscriberCount, recentSubscribers }) {
-  const { apiKey, from, to } = adminAlertConfig(env);
+  const { apiKey, from, to } = getNotifyEmailConfig(env);
   if (!apiKey || !from || !to.length || to.some(address => !emailPattern.test(address))) {
     console.error("Launch signup email configuration error:", {
       hasApiKey: Boolean(apiKey),

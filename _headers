@@ -32,3 +32,6 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store
+
+/setup
+  X-Robots-Tag: noindex, nofollow, noarchive
