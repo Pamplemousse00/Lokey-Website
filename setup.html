@@ -8,9 +8,9 @@
   <title>Lo-Key Setup</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="/assets/css/alpha.css?v=14">
+  <link rel="stylesheet" href="/assets/css/alpha.css?v=15">
   <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
-  <script defer src="/assets/js/alpha.js?v=14"></script>
+  <script defer src="/assets/js/alpha.js?v=15"></script>
 </head>
 <body class="alpha">
   <a class="skip-link" href="#alpha-main">Skip to setup</a>
@@ -73,14 +73,23 @@
           <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
         </figure>
         <form class="alpha-form" id="alpha-details" method="post" aria-describedby="details-notice">
+          <div class="alpha-tester-fields" id="alpha-tester-fields">
           <div class="alpha-fields alpha-contact-fields">
             <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
           </div>
-          <div class="alpha-fields alpha-vehicle-fields">
-            <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2022" required></label>
-            <label>Make<input name="make" maxlength="60" placeholder="Toyota" required></label>
-            <label>Model<input name="model" maxlength="60" placeholder="RAV4" required></label>
+          <div class="alpha-fields alpha-vehicle-fields" data-vehicle-selects>
+            <label>Year<select name="year" required disabled><option value="">Select year</option></select></label>
+            <label>Make<select name="make" required disabled><option value="">Select make</option></select></label>
+            <label>Model<select name="model" required disabled><option value="">Select model</option></select></label>
+          </div>
+          <div class="alpha-fields alpha-vehicle-fields" data-manual-vehicle hidden>
+            <label>Year<input name="manualYear" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2022" required disabled></label>
+            <label>Make<input name="manualMake" maxlength="80" placeholder="Toyota" required disabled></label>
+            <label>Model<input name="manualModel" maxlength="120" placeholder="RAV4" required disabled></label>
+          </div>
+          <p class="alpha-catalogue-status" role="status"></p>
+          <button class="alpha-text-button alpha-vehicle-toggle" type="button" data-action="toggle-vehicle">Can't find your vehicle? Enter it manually</button>
           </div>
           <div class="alpha-security"></div>
           <p class="alpha-status" role="status"></p>
@@ -151,9 +160,11 @@
           <figcaption>Inside Lo-Key</figcaption>
         </figure>
         <form class="alpha-form" id="alpha-feedback" method="post">
+          <div id="alpha-feedback-details"></div>
           <fieldset class="alpha-outcomes" aria-label="Setup result">
             <label><input name="outcome" type="radio" value="Works as expected" required><span>Works as expected</span></label>
             <label><input name="outcome" type="radio" value="Works with issues"><span>Works with issues</span></label>
+            <label><input name="outcome" type="radio" value="Does not work"><span>Does not work</span></label>
             <label><input name="outcome" type="radio" value="Couldn’t finish setup"><span>Couldn’t finish setup</span></label>
             <label><input name="outcome" type="radio" value="Something else"><span>Something else</span></label>
           </fieldset>

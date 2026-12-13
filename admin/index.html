@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#071b2b">
   <title>Lo-Key Admin</title>
   <link rel="stylesheet" href="admin.css?v=14">
-  <script defer src="admin.js?v=14"></script>
+  <script defer src="admin.js?v=15"></script>
 </head>
 <body>
   <header class="admin-header">
@@ -94,6 +94,7 @@
           <button type="button" data-export="contact-messages">Contact messages</button>
           <button type="button" data-export="launch-notifications">Launch notifications</button>
           <button type="button" data-export="compatibility">Compatibility</button>
+          <button type="button" data-export="tester-results">Tester compatibility results</button>
           <button type="button" data-export="cart-events">Cart events</button>
           <button type="button" data-export="audit-log">Audit trail</button>
         </div>
@@ -265,6 +266,17 @@
           </section>
         </div>
 
+        <div class="subheading">
+          <h3>Tester compatibility results</h3>
+          <span id="testerResultCount">0 vehicles</span>
+        </div>
+        <p class="field-help">Latest report per tester and exact model year. Reports with issues count as not working; incomplete or other reports are inconclusive. Review results before changing public compatibility.</p>
+        <div class="table-wrap compact-table-wrap">
+          <table class="compact-table">
+            <thead><tr><th>Vehicle</th><th>Working</th><th>Not working / issues</th><th>Inconclusive</th><th>Public result</th><th>Last report</th><th>Action</th></tr></thead>
+            <tbody id="testerResultList"></tbody>
+          </table>
+        </div>
         <div class="subheading">
           <h3>Recent catalogue changes</h3>
           <span id="compatibilityRecordCount">0 records</span>

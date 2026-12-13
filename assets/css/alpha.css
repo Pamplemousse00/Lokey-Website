@@ -789,3 +789,12 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
     margin-left: auto;
   }
 }
+
+/* Catalogue-backed setup fields */
+.alpha-tester-fields { display: grid; gap: 14px; min-width: 0; }
+.alpha-form select { display: block; width: 100%; min-height: 48px; margin-top: 5px; padding: 10px; border: 1px solid #3b5066; border-radius: 12px; color: var(--white); background: #0a1524; color-scheme: dark; font: inherit; font-size: 1rem; font-weight: 500; }
+.alpha-form select:focus { border-color: var(--aqua); }
+.alpha-form select:disabled { opacity: .6; }
+.alpha-vehicle-toggle { justify-self: start; text-align: left; min-height: 32px; padding: 0; }
+.alpha-catalogue-status { color: #c7d2df; font-size: .85rem; margin: 0; }
+.alpha-catalogue-status:empty, #alpha-feedback-details:empty { display: none; }

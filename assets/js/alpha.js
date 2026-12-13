@@ -39,7 +39,7 @@
       tip: '',
       diagram: 'test',
       caption: 'Set it down to sleep. Pick it up to wake.',
-      next: 'Continue to backup'
+      next: 'Continue'
     },
     {
       title: 'Store your backup battery.',
@@ -94,6 +94,86 @@
   let savedDetails;
   let securityScript;
   let securityLoadAttempt = 0;
+
+  const testerFields = document.querySelector('#alpha-tester-fields');
+  const feedbackDetails = document.querySelector('#alpha-feedback-details');
+  const selects = testerFields.querySelector('[data-vehicle-selects]');
+  const manual = testerFields.querySelector('[data-manual-vehicle]');
+  const yearSelect = selects.querySelector('[name=year]');
+  const makeSelect = selects.querySelector('[name=make]');
+  const modelSelect = selects.querySelector('[name=model]');
+  const catalogueStatus = testerFields.querySelector('.alpha-catalogue-status');
+  const toggleVehicle = testerFields.querySelector('[data-action=toggle-vehicle]');
+  let catalogue;
+  let catalogueLoading;
+  let manualMode = false;
+
+  function fillSelect(select, values, placeholder) {
+    select.replaceChildren(new Option(placeholder, ''), ...values.map(value => new Option(String(value), String(value))));
+  }
+  function refreshModels() {
+    const year = Number(yearSelect.value);
+    const make = catalogue?.makes.find(entry => entry.name === makeSelect.value);
+    const models = [...new Set((make?.models || []).filter(model => year >= Number(model.from) && year <= Number(model.to)).map(model => model.name))].sort((a,b) => a.localeCompare(b));
+    fillSelect(modelSelect, models, 'Select model');
+    modelSelect.disabled = manualMode || !makeSelect.value;
+  }
+  function refreshMakes() {
+    const year = Number(yearSelect.value);
+    const makes = (catalogue?.makes || []).filter(make => make.models.some(model => year >= Number(model.from) && year <= Number(model.to))).map(make => make.name).sort((a,b) => a.localeCompare(b));
+    fillSelect(makeSelect, makes, 'Select make');
+    makeSelect.disabled = manualMode || !year;
+    refreshModels();
+  }
+  yearSelect.addEventListener('change', refreshMakes);
+  makeSelect.addEventListener('change', refreshModels);
+  function setManualMode(enabled) {
+    manualMode = enabled;
+    selects.hidden = enabled;
+    manual.hidden = !enabled;
+    manual.querySelectorAll('input').forEach(input => { input.disabled = !enabled; input.setCustomValidity(''); });
+    yearSelect.disabled = enabled || !catalogue;
+    makeSelect.disabled = enabled || !catalogue || !yearSelect.value;
+    modelSelect.disabled = enabled || !catalogue || !makeSelect.value;
+    toggleVehicle.textContent = enabled ? 'Choose from the vehicle catalogue' : "Can't find your vehicle? Enter it manually";
+  }
+  async function loadCatalogue() {
+    if (catalogue) return;
+    if (catalogueLoading) return catalogueLoading;
+    catalogueStatus.textContent = 'Loading vehicle catalogue…';
+    catalogueLoading = (async () => {
+      try {
+        const response = await fetch(window.LO_KEY_COMPATIBILITY_API || '/api/compatibility', { headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.years) || !data.years.length || !Array.isArray(data.makes)) throw new Error('Catalogue unavailable');
+        catalogue = data;
+        fillSelect(yearSelect, data.years, 'Select year');
+        refreshMakes();
+        setManualMode(manualMode);
+        catalogueStatus.textContent = '';
+      } catch {
+        catalogueStatus.textContent = 'The vehicle catalogue is temporarily unavailable. Enter your vehicle manually.';
+        setManualMode(true);
+      } finally { catalogueLoading = null; }
+    })();
+    return catalogueLoading;
+  }
+  function readTester(form) {
+    const field = name => testerFields.querySelector(`[name="${name}"]`);
+    const yearField = manualMode ? field('manualYear') : yearSelect;
+    const makeField = manualMode ? field('manualMake') : makeSelect;
+    const modelField = manualMode ? field('manualModel') : modelSelect;
+    if (!manualMode && (!catalogue || !yearSelect.value || !makeSelect.value || !modelSelect.value)) {
+      setStatus(form, 'Select your year, make and model, or enter your vehicle manually.');
+      return null;
+    }
+    yearField.setCustomValidity(Number(yearField.value) < 1886 || Number(yearField.value) > new Date().getFullYear() + 2 ? 'Enter a valid four-digit vehicle year.' : '');
+    for (const input of [field('name'), makeField, modelField]) input.setCustomValidity(input.value.trim() ? '' : 'Please fill out this field.');
+    if (!form.reportValidity()) return null;
+    return { name: field('name').value.trim(), email: field('email').value.trim(), year: yearField.value.trim(), make: makeField.value.trim(), model: modelField.value.trim() };
+  }
+  testerFields.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  testerFields.addEventListener('change', event => event.target.setCustomValidity?.(''));
 
   function loadSecurity() {
     if (typeof window.turnstile?.render === 'function') return Promise.resolve(window.turnstile);
@@ -178,6 +258,9 @@
 
   function showStage(next, focus = true) {
     stage = next;
+    if (stage === 'feedback' && feedbackOnly) feedbackDetails.append(testerFields);
+    else detailsForm.prepend(testerFields);
+    if (stage === 'details' || (stage === 'feedback' && feedbackOnly)) loadCatalogue();
     const phase = phases[stage];
     progress.forEach((item, index) => {
       const skipped = index < phase && index === phases.install && skippedInstall;
@@ -274,18 +357,10 @@
     }
   }
 
-  detailsForm.addEventListener('input', (event) => event.target.setCustomValidity(''));
   detailsForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const year = detailsForm.elements.year;
-    year.setCustomValidity(Number(year.value) < 1886 || Number(year.value) > new Date().getFullYear() + 2
-      ? 'Enter a valid four-digit vehicle year.' : '');
-    const detailFields = ['name', 'email', 'year', 'make', 'model'];
-    const details = Object.fromEntries(detailFields.map((key) => [key, detailsForm.elements[key].value.trim()]));
-    for (const key of ['name', 'make', 'model']) {
-      detailsForm.elements[key].setCustomValidity(details[key] ? '' : 'Please fill out this field.');
-    }
-    if (!detailsForm.reportValidity()) return;
+    const details = readTester(detailsForm);
+    if (!details) return;
 
     if (!feedbackOnly && JSON.stringify(details) !== savedDetails) {
       const result = await send(detailsForm, { ...details, topic: 'Alpha tester setup' });
@@ -298,6 +373,11 @@
 
   feedbackForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (feedbackOnly) {
+      const details = readTester(feedbackForm);
+      if (!details) return;
+      tester = details;
+    }
     const data = new FormData(feedbackForm);
     const result = await send(feedbackForm, {
       ...tester,
@@ -316,6 +396,11 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     switch (button.dataset.action) {
+      case 'toggle-vehicle':
+        if (manualMode && !catalogue) {
+          loadCatalogue().then(() => { if (catalogue) setManualMode(false); });
+        } else setManualMode(!manualMode);
+        break;
       case 'start':
         feedbackOnly = false;
         skippedInstall = false;
@@ -331,7 +416,8 @@
         installIndex = 0;
         tester = tester || {};
         setStatus(feedbackForm, '');
-        feedbackForm.reset();
+        feedbackForm.elements.outcome.value = '';
+        feedbackForm.elements.notes.value = '';
         showStage('feedback');
         break;
       case 'install-next':
@@ -351,7 +437,8 @@
         break;
       case 'another':
         feedbackOnly = true;
-        feedbackForm.reset();
+        feedbackForm.elements.outcome.value = '';
+        feedbackForm.elements.notes.value = '';
         setStatus(feedbackForm, '');
         showStage('feedback');
         break;

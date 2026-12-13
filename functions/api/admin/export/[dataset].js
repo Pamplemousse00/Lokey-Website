@@ -79,6 +79,14 @@ const exportDefinitions = {
       LIMIT 20000
     `,
   },
+  "tester-results": {
+    filename: "lokey-tester-compatibility.csv",
+    headers: ["year", "make", "model", "working_count", "not_working_count", "inconclusive_count", "status", "last_reported_at"],
+    sql: `SELECT c.year, COALESCE(v.make,c.make) AS make, COALESCE(v.model,c.model) AS model,
+          c.working_count, c.not_working_count, c.inconclusive_count, v.status, c.last_reported_at
+          FROM vehicle_tester_counts c LEFT JOIN vehicles v ON v.year=c.year AND v.make_normalized=c.make_normalized AND v.model_normalized=c.model_normalized
+          ORDER BY c.year DESC, c.make, c.model LIMIT 20000`,
+  },
   "cart-events": {
     filename: "lokey-cart-events.csv",
     headers: ["id", "quantity", "source", "page_url", "created_at"],

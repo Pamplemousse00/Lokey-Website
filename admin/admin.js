@@ -73,6 +73,9 @@
   let vehicleRequests = [];
   let compatibilityRecords = [];
   let compatibilityCatalogue = null;
+  let testerResults = [];
+  const testerResultList = document.getElementById("testerResultList");
+  const testerResultCount = document.getElementById("testerResultCount");
 
   const escapeHTML = (value) => String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -397,6 +400,28 @@
       : '<tr><td colspan="5">No admin catalogue changes yet.</td></tr>';
   }
 
+  function renderTesterResults(records, available = true) {
+    testerResults = records;
+    testerResultCount.textContent = available ? `${records.length} ${records.length === 1 ? "vehicle" : "vehicles"}${records.length === 500 ? " (latest 500)" : ""}` : "Unavailable — check Migration V8";
+    testerResultList.innerHTML = records.length ? records.map((record, index) => `
+      <tr><td>${escapeHTML(`${record.year} ${record.make} ${record.model}`)}</td>
+      <td>${Number(record.working_count || 0)}</td><td>${Number(record.not_working_count || 0)}</td><td>${Number(record.inconclusive_count || 0)}</td>
+      <td>${escapeHTML(record.status ? statusLabel(record.status) : "Not in catalogue")}</td>
+      <td>${escapeHTML(dateText(record.last_reported_at))}</td>
+      <td><button type="button" class="row-action use" data-tester-result="${index}">${record.vehicle_id ? "Review" : "Add vehicle"}</button></td></tr>`).join("")
+      : `<tr><td colspan="7">${available ? "No tester results recorded yet." : "Tester results are unavailable. Run Migration V8."}</td></tr>`;
+  }
+  testerResultList.addEventListener("click", async event => {
+    const button = event.target.closest("[data-tester-result]");
+    if (!button) return;
+    const record = testerResults[Number(button.dataset.testerResult)];
+    if (!record) return;
+    try {
+      if (record.vehicle_id) await selectExistingVehicle(record);
+      else await useVehicleRequest(record);
+    } catch (error) { dashboardStatus.textContent = error.message; }
+  });
+
   const fillSelect = (select, values, placeholder) => {
     select.innerHTML = `<option value="">${escapeHTML(placeholder)}</option>` +
       values.map((value) => `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join("");
@@ -551,6 +576,7 @@
   async function refreshManagedVehicles() {
     const result = await api("/api/admin/vehicles");
     renderCompatibilityRecords(result.records || []);
+    renderTesterResults(result.testerCounts || [], result.testerCountsAvailable);
   }
 
   async function loadDashboard() {
@@ -568,6 +594,7 @@
       renderReviews(reviewResult.reviews || []);
       renderVehicleRequests(vehicleResult.requests || []);
       renderCompatibilityRecords(compatibilityResult.records || []);
+      renderTesterResults(compatibilityResult.testerCounts || [], compatibilityResult.testerCountsAvailable);
       renderMetrics(metricResult.metrics || {});
       renderAuditLog(auditResult.entries || []);
       renderLaunchNotifications(launchResult.notifications || [], launchResult.stats || {}, launchResult.alertDiagnosticsAvailable);

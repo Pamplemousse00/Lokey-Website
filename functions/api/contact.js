@@ -1,5 +1,6 @@
 import { emailDate } from "../_lib/email-date.js";
 import { json, methodNotAllowed, readJson, textField } from "../_lib/http.js";
+import { normalizeVehicleValue } from "../_lib/vehicles.js";
 import { getNotifyEmailConfig } from "../_lib/notify-email.js";
 import { checkRateLimit, verifyTurnstile } from "../_lib/security.js";
 
@@ -9,6 +10,7 @@ const alphaFeedbackTopic = "Alpha tester feedback";
 const alphaOutcomes = new Set([
   "Works as expected",
   "Works with issues",
+  "Does not work",
   "Couldn’t finish setup",
   "Something else",
 ]);
@@ -81,14 +83,15 @@ export async function onRequestPost(context) {
   if (!emailPattern.test(email)) return json({ success: false, error: "Please enter a valid email address." }, 400);
   if (!allowedTopics.has(topic)) return json({ success: false, error: "Please choose a valid topic." }, 400);
 
+  let testerResult;
   if (alphaSubmission) {
     const year = String(data.year ?? "").trim();
-    const make = textField(data.make, 60);
-    const model = textField(data.model, 60);
+    const make = textField(data.make, 80);
+    const model = textField(data.model, 120);
     if (!/^\d{4}$/.test(year) || Number(year) < 1886 || Number(year) > new Date().getFullYear() + 2) {
       return json({ success: false, error: "Enter a valid four-digit vehicle year." }, 400);
     }
-    if (!make || !model) return json({ success: false, error: "Enter your vehicle make and model." }, 400);
+    if (!normalizeVehicleValue(make) || !normalizeVehicleValue(model)) return json({ success: false, error: "Enter your vehicle make and model." }, 400);
     vehicle = `${year} ${make} ${model}`;
     message = "Tester details saved at the start of setup.";
 
@@ -97,6 +100,9 @@ export async function onRequestPost(context) {
       if (!alphaOutcomes.has(outcome)) {
         return json({ success: false, error: "Tell us how Lo-Key is working in your fob." }, 400);
       }
+      const classification = outcome === "Works as expected" ? "working"
+        : ["Works with issues", "Does not work"].includes(outcome) ? "not_working" : "inconclusive";
+      testerResult = { year: Number(year), make, model, classification };
       const notes = textField(data.notes, 2200);
       message = [
         `Setup result: ${outcome}`,
@@ -112,7 +118,7 @@ export async function onRequestPost(context) {
   let messageId;
 
   try {
-    const inserted = await context.env.DB.prepare(`
+    const contactInsert = context.env.DB.prepare(`
       INSERT INTO contact_messages
         (name, email, topic, order_number, vehicle, message, delivery_status,
          submitted_at, page_url, user_agent)
@@ -128,7 +134,20 @@ export async function onRequestPost(context) {
       submittedAt,
       pageUrl,
       userAgent
-    ).run();
+    );
+    let inserted;
+    if (testerResult) {
+      const { year, make, model, classification } = testerResult;
+      const evidence = context.env.DB.prepare(`
+        INSERT INTO vehicle_tester_results
+          (year, make, make_normalized, model, model_normalized, tester_email, outcome, reported_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(year, make_normalized, model_normalized, tester_email) DO UPDATE SET
+          make = excluded.make, model = excluded.model, outcome = excluded.outcome, reported_at = excluded.reported_at
+      `).bind(year, make, normalizeVehicleValue(make), model, normalizeVehicleValue(model), email, classification, submittedAt);
+      // D1 batch is atomic: evidence and original feedback are saved together.
+      [inserted] = await context.env.DB.batch([contactInsert, evidence]);
+    } else inserted = await contactInsert.run();
     messageId = inserted.meta?.last_row_id;
   } catch (error) {
     console.error("Contact-message database error:", error);

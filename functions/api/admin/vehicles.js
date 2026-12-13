@@ -21,7 +21,23 @@ export async function onRequestGet(context) {
       ORDER BY updated_at DESC, id DESC
       LIMIT 500
     `).all();
-    return json({ success: true, records: result.results || [] });
+    // Keep public catalogue decisions separate from self-reported tester evidence.
+    let testerCounts = [], testerCountsAvailable = true;
+    try {
+      const evidence = await context.env.DB.prepare(`
+        SELECT c.year, COALESCE(v.make,c.make) AS make, COALESCE(v.model,c.model) AS model,
+          v.id AS vehicle_id, v.status, c.working_count, c.not_working_count,
+          c.inconclusive_count, c.last_reported_at
+        FROM vehicle_tester_counts c LEFT JOIN vehicles v
+          ON v.year=c.year AND v.make_normalized=c.make_normalized AND v.model_normalized=c.model_normalized
+        ORDER BY c.last_reported_at DESC, c.year DESC, c.make, c.model LIMIT 500
+      `).all();
+      testerCounts = evidence.results || [];
+    } catch (error) {
+      console.error("Tester counts unavailable:", error);
+      testerCountsAvailable = false;
+    }
+    return json({ success: true, records: result.results || [], testerCounts, testerCountsAvailable });
   } catch (error) {
     console.error("Admin vehicle list error:", error);
     return json({ success: false, error: "Could not load vehicle records." }, 500);
