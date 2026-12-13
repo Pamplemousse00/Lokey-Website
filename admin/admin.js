@@ -3,7 +3,6 @@
   const dashboard = document.getElementById("dashboard");
   const loginForm = document.getElementById("loginForm");
   const adminKeyInput = document.getElementById("adminKey");
-  const adminActorInput = document.getElementById("adminActor");
   const adminSession = document.getElementById("adminSession");
   const adminActorDisplay = document.getElementById("adminActorDisplay");
   const loginStatus = document.getElementById("loginStatus");
@@ -90,7 +89,6 @@
   };
 
   const getKey = () => sessionStorage.getItem("lokeyAdminApiKey") || "";
-  const getActor = () => sessionStorage.getItem("lokeyAdminActor") || "";
 
   async function api(path, options = {}) {
     const key = getKey();
@@ -99,7 +97,6 @@
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${key}`,
-        "X-Admin-Actor": getActor(),
         ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...(options.headers || {}),
       },
@@ -193,8 +190,7 @@
         headers: {
           Accept: "text/csv",
           Authorization: `Bearer ${getKey()}`,
-          "X-Admin-Actor": getActor(),
-        },
+          },
       });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
@@ -598,7 +594,7 @@
       renderMetrics(metricResult.metrics || {});
       renderAuditLog(auditResult.entries || []);
       renderLaunchNotifications(launchResult.notifications || [], launchResult.stats || {}, launchResult.alertDiagnosticsAvailable);
-      adminActorDisplay.textContent = `Signed in as ${getActor()}`;
+      adminActorDisplay.textContent = `Signed in as ${metricResult.actor || "Administrator"}`;
       dashboardStatus.textContent = "";
       loginCard.hidden = true;
       dashboard.hidden = false;
@@ -732,7 +728,6 @@
     event.preventDefault();
     loginStatus.textContent = "Checking…";
     sessionStorage.setItem("lokeyAdminApiKey", adminKeyInput.value.trim());
-    sessionStorage.setItem("lokeyAdminActor", adminActorInput.value.trim());
     try {
       await loadDashboard();
       loginStatus.textContent = "";
@@ -875,7 +870,7 @@
     }
   });
 
-  if (getKey() && getActor()) {
+  if (getKey()) {
     loadDashboard().catch(() => {});
   } else {
     sessionStorage.removeItem("lokeyAdminApiKey");

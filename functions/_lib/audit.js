@@ -1,3 +1,5 @@
+import { authenticatedAdmin } from "./security.js";
+
 const ACTOR_LIMIT = 160;
 const SUMMARY_LIMIT = 500;
 const DETAILS_LIMIT = 12000;
@@ -8,10 +10,8 @@ const clean = (value, limit) => String(value || "")
   .trim()
   .slice(0, limit);
 
-export function adminActor(request) {
-  const accessEmail = request.headers.get("CF-Access-Authenticated-User-Email");
-  const suppliedActor = request.headers.get("X-Admin-Actor");
-  return clean(accessEmail || suppliedActor || "Admin key user", ACTOR_LIMIT) || "Admin key user";
+export function adminActor(request, env) {
+  return authenticatedAdmin(request, env) || "Unknown admin";
 }
 
 export async function writeAudit(context, {
@@ -22,7 +22,7 @@ export async function writeAudit(context, {
   details = null,
 }) {
   try {
-    const actor = adminActor(context.request);
+    const actor = adminActor(context.request, context.env);
     const detailText = details == null
       ? null
       : JSON.stringify(details).slice(0, DETAILS_LIMIT);

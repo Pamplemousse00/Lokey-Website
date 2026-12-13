@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#071b2b">
   <title>Lo-Key Admin</title>
   <link rel="stylesheet" href="admin.css?v=14">
-  <script defer src="admin.js?v=15"></script>
+  <script defer src="admin.js?v=16"></script>
 </head>
 <body>
   <header class="admin-header">
@@ -24,11 +24,8 @@
   <main>
     <section class="login-card" id="loginCard">
       <h2>Open the admin dashboard</h2>
-      <p>Your name or email is attached to approvals, deletions, and compatibility changes in the audit trail. The API key remains only in this browser tab.</p>
+      <p>Use your individual admin key. Your identity is attached to approvals, deletions and compatibility changes in the audit trail. The key remains in this browser tab.</p>
       <form id="loginForm">
-        <label>Your name or email
-          <input id="adminActor" type="text" maxlength="160" autocomplete="name" placeholder="Neeraj or name@example.com" required>
-        </label>
         <label>Admin key
           <input id="adminKey" type="password" autocomplete="current-password" required>
         </label>

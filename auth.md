@@ -14,7 +14,7 @@ Review, vehicle-request, and contact submissions require a valid Cloudflare Turn
 
 ## Administrative endpoints
 
-Administrative endpoints are private and require the existing Lo-Key administrator bearer credential. They are not part of the public API catalog and must not be called by third-party agents.
+Administrative endpoints are private and require an individual Lo-Key administrator bearer credential (`ADMIN_API_KEY` or the optional `ADMIN_API_KEY_ANNU`). They are not part of the public API catalog and must not be called by third-party agents.
 
 ## OAuth, OpenID Connect, and agent registration
 

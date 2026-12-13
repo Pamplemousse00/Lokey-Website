@@ -1,8 +1,9 @@
 import { json, methodNotAllowed } from "../../_lib/http.js";
-import { isAdminRequest } from "../../_lib/security.js";
+import { authenticatedAdmin } from "../../_lib/security.js";
 
 export async function onRequestGet(context) {
-  if (!isAdminRequest(context.request, context.env)) {
+  const actor = authenticatedAdmin(context.request, context.env);
+  if (!actor) {
     return json({ success: false, error: "Unauthorized." }, 401);
   }
 
@@ -19,6 +20,7 @@ export async function onRequestGet(context) {
 
     return json({
       success: true,
+      actor,
       metrics: {
         addEvents: Number(summary?.add_events || 0),
         unitsAdded: Number(summary?.units_added || 0),

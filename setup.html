@@ -7,15 +7,15 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Lo-Key Setup</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="/assets/css/alpha.css?v=15">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=13">
+  <link rel="stylesheet" href="/assets/css/alpha.css?v=16">
   <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
-  <script defer src="/assets/js/alpha.js?v=15"></script>
+  <script defer src="/assets/js/alpha.js?v=16"></script>
 </head>
 <body class="alpha">
   <a class="skip-link" href="#alpha-main">Skip to setup</a>
-  <div class="alpha-frame">
     <header class="alpha-progress-panel">
+      <div class="alpha-header-inner">
       <div class="alpha-brand-row">
         <a class="brand" href="/" aria-label="Lo-Key home">
           <img src="/assets/logo-mark.svg" alt="" width="34" height="34">
@@ -32,14 +32,16 @@
         </li>
         <li><span class="alpha-progress-number" aria-hidden="true">3</span>Feedback<span class="alpha-progress-state"></span></li>
       </ol>
+      </div>
     </header>
+  <div class="alpha-frame">
 
     <noscript><p>Turn on JavaScript to use the Lo-Key setup guide and send feedback.</p></noscript>
     <main id="alpha-main" hidden>
       <section class="alpha-stage alpha-welcome" data-stage="welcome" aria-labelledby="welcome-title">
         <div class="alpha-copy">
           <p class="eyebrow on-dark">Early access · Setup guide</p>
-          <h1 class="alpha-title" id="welcome-title" tabindex="-1">Meet your <span>Lo-Key.</span></h1>
+          <h1 class="alpha-title" id="welcome-title" tabindex="-1">Meet <span>Lo-Key.</span></h1>
           <p class="alpha-lead">Install your smart key-fob battery, check that it sleeps and wakes as expected, and help us improve Lo-Key before launch.</p>
         </div>
         <figure class="alpha-visual alpha-product">
@@ -119,16 +121,41 @@
           </div>
           <img class="alpha-test-graphic" src="/assets/hero-keyfob.webp" width="1672" height="941" alt="">
           <div class="alpha-backup-graphic">
-            <div class="alpha-backup-pack">
-              <div class="alpha-backup-bag">
-                <span class="alpha-cell alpha-backup-destination"><b>+</b></span>
-                <div class="alpha-fob alpha-fob-cover"><i></i><i></i><i></i></div>
-              </div>
-              <svg class="alpha-backup-arrow" viewBox="0 0 78 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M72 13C42 11 18 24 12 49M7 38L12 49L23 44" vector-effect="non-scaling-stroke"/>
-              </svg>
-              <span class="alpha-cell"><b>+</b></span>
-            </div>
+            <svg class="alpha-keychain-art" viewBox="0 0 400 232" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="backup-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f5f7"/><stop offset=".55" stop-color="#b4c3cb"/><stop offset="1" stop-color="#718591"/></linearGradient>
+                <linearGradient id="backup-plastic" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#334e60"/><stop offset="1" stop-color="#122331"/></linearGradient>
+                <marker id="backup-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10" fill="#70dce4"/></marker>
+              </defs>
+              <!-- A generic closed, insulated holder; final holder geometry may differ. -->
+              <g transform="translate(78 86)">
+                <circle cx="0" cy="2" r="40" fill="#586f7c" stroke="#d2dde2" stroke-width="1.5"/>
+                <circle r="40" fill="url(#backup-metal)" stroke="#e3edf0" stroke-width="1.5"/>
+                <circle r="33" fill="none" stroke="#7a8d98" opacity=".6"/>
+                <path d="M-8 -11H8M0 -19V-3" stroke="#263a49" stroke-width="2" stroke-linecap="round"/>
+                <text y="14" fill="#263a49" font-size="10" font-weight="800" text-anchor="middle">CR2032</text>
+              </g>
+              <path d="M130 87H172" stroke="#70dce4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#backup-arrowhead)"/>
+              <g transform="translate(223 86)">
+                <path d="M-14 -39V-49Q-14 -60 0 -60Q14 -60 14 -49V-39" fill="url(#backup-plastic)" stroke="#85a9b9" stroke-width="2"/>
+                <circle cy="-49" r="5" fill="#102231" stroke="#86a6b4"/>
+                <circle cy="4" r="43" fill="#0b1925" stroke="#597887" stroke-width="2"/>
+                <circle r="43" fill="url(#backup-plastic)" stroke="#85a9b9" stroke-width="2"/>
+                <circle r="33" fill="#102332" stroke="#a0b8c3" stroke-width="2"/>
+                <circle r="29" fill="none" stroke="#70dce4" stroke-width="1.5" stroke-dasharray="4 4"/>
+              </g>
+              <path d="M271 87H299" stroke="#70dce4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#backup-arrowhead)"/>
+              <g transform="translate(344 110)">
+                <circle cy="-65" r="20" fill="none" stroke="#c4d6df" stroke-width="4"/>
+                <path d="M-7 -36V-47Q-7 -54 0 -54Q7 -54 7 -47V-36" fill="#254352" stroke="#8cb2c0" stroke-width="2"/>
+                <circle cy="-40" r="3.5" fill="#102332"/>
+                <circle r="32" fill="url(#backup-plastic)" stroke="#8cb2c0" stroke-width="2"/>
+                <circle r="25" fill="#1e3747" stroke="#466777"/>
+                <path d="M-7 0l5 5 10 -11" fill="none" stroke="#70dce4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-17 -63l-29 34 9 8 8 -9 7 6 8 -9 -8 -7 16 -18" fill="url(#backup-metal)" stroke="#d6e2e8" stroke-width="1.2" stroke-linejoin="round"/>
+              </g>
+              <g text-anchor="middle" font-size="10.5" font-weight="700" fill="#d5e4ec"><text x="78" y="158">Original battery</text><text x="223" y="158">Insert into holder</text><text x="344" y="158">Close &amp; attach</text><text x="344" y="172">to key ring</text></g>
+            </svg>
           </div>
           <figcaption data-diagram-caption></figcaption>
         </figure>
@@ -190,7 +217,7 @@
           <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
         </figure>
         <div class="alpha-actions">
-          <button class="btn btn-primary" type="button" data-action="another">Leave additional feedback <span aria-hidden="true">→</span></button>
+          <a class="btn btn-primary" href="/product?review=1">Leave a review <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </main>

@@ -8,7 +8,9 @@
   const detailsNotice = document.querySelector('#details-notice');
   const progressBar = document.querySelector('.alpha-progress');
   const progress = progressBar.querySelectorAll('li');
-  const securityWidgets = new WeakMap();
+  let activeSubmission;
+  const historyRun = crypto.randomUUID();
+  let navigationVersion = 0;
   const phases = { welcome: -1, details: 0, install: 1, feedback: 2, done: 3 };
   const instructions = [
     {
@@ -208,55 +210,64 @@
     return securityScript;
   }
 
-  function prepareSecurity(form) {
-    if (securityWidgets.has(form)) return securityWidgets.get(form);
-
-    const widget = loadSecurity().then((turnstile) => {
-      const container = form.querySelector('.alpha-security');
-      const state = { turnstile, id: null, complete: null };
-      state.id = turnstile.render(container, {
-        sitekey: window.LO_KEY_TURNSTILE_SITE_KEY,
-        action: 'contact_submit',
-        theme: 'dark',
-        size: 'compact',
-        appearance: 'interaction-only',
-        callback: (token) => state.complete?.(token),
-        'timeout-callback': () => state.complete?.(),
-        'error-callback': () => {
-          state.complete?.();
-          return true;
-        }
-      });
-      if (!state.id) throw new Error('The security check couldn’t start. Please try again.');
-      return state;
-    }).catch((error) => {
-      securityWidgets.delete(form);
-      throw error;
+  // Create a fresh widget only for the visible form being submitted. No hidden
+  // iframe survives a step transition and no previously redeemed token is reused.
+  async function prepareSecurity(form, submission) {
+    const turnstile = await loadSecurity();
+    if (submission.cancelled) throw new Error('Submission cancelled.');
+    const container = form.querySelector('.alpha-security');
+    const widget = { turnstile, id: null, complete: null };
+    submission.widget = widget;
+    widget.id = turnstile.render(container, {
+      sitekey: window.LO_KEY_TURNSTILE_SITE_KEY,
+      action: 'contact_submit', theme: 'dark', size: 'compact',
+      appearance: 'interaction-only', execution: 'execute', retry: 'never',
+      callback: token => widget.complete?.(token),
+      'timeout-callback': () => widget.complete?.(),
+      'expired-callback': () => widget.complete?.(),
+      'error-callback': () => { widget.complete?.(); return true; }
     });
-    securityWidgets.set(form, widget);
+    if (!widget.id) throw new Error('The security check couldn’t start. Please try again.');
     return widget;
   }
-
   function securityToken(widget) {
-    const token = widget.turnstile.getResponse(widget.id);
-    if (token) return Promise.resolve(token);
-
     return new Promise((resolve, reject) => {
-      const timeout = window.setTimeout(() => widget.complete(), 20000);
-      widget.complete = (responseToken) => {
+      const timeout = window.setTimeout(() => widget.complete?.(), 60000);
+      widget.complete = token => {
         window.clearTimeout(timeout);
         widget.complete = null;
-        if (responseToken) resolve(responseToken);
+        if (token) resolve(token);
         else reject(new Error('The security check didn’t finish. Please try again.'));
       };
+      try { widget.turnstile.execute(widget.id); }
+      catch { widget.complete?.(); }
     });
+  }
+  function removeSecurity(submission) {
+    const widget = submission.widget;
+    if (!widget) return;
+    widget.complete?.();
+    try { if (widget.id) widget.turnstile.remove(widget.id); } catch {}
+    submission.form.querySelector('.alpha-security').replaceChildren();
+    submission.widget = null;
+  }
+  function cancelSubmission() {
+    if (!activeSubmission) return;
+    activeSubmission.cancelled = true;
+    activeSubmission.controller.abort();
+    removeSecurity(activeSubmission);
   }
 
   function setStatus(form, message) {
     form.querySelector('.alpha-status').textContent = message;
   }
 
-  function showStage(next, focus = true) {
+  function showStage(next, focus = true, historyMode = 'push') {
+    if (historyMode !== 'none') {
+      const snapshot = { loKeySetup: historyRun, stage: next, installIndex, feedbackOnly, skippedInstall, testMode };
+      history[historyMode === 'replace' ? 'replaceState' : 'pushState'](snapshot, '', location.href);
+    }
+    if (focus) { navigationVersion++; cancelSubmission(); }
     stage = next;
     if (stage === 'feedback' && feedbackOnly) feedbackDetails.append(testerFields);
     else detailsForm.prepend(testerFields);
@@ -304,54 +315,49 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
       panel.querySelector('h1').focus({ preventScroll: true });
     }
-    const form = panel.querySelector('form');
-    if (form && !(stage === 'details' && feedbackOnly)) {
-      prepareSecurity(form).catch((error) => setStatus(form, error.message));
-    }
+
   }
 
   testOptions.addEventListener('change', (event) => {
     if (event.target.name !== 'alpha-test-mode' || !testModes[event.target.value]) return;
     testMode = event.target.value;
-    showStage('install', false);
+    showStage('install', false, 'replace');
   });
 
   async function send(form, payload) {
+    if (activeSubmission) return null;
+    const submission = { form, controller: new AbortController(), cancelled: false, widget: null };
+    activeSubmission = submission;
+    const version = navigationVersion;
     const buttons = [...form.querySelectorAll('button')];
     buttons.forEach((button) => { button.disabled = true; });
     form.setAttribute('aria-busy', 'true');
     setStatus(form, '');
-    let widget;
-
     try {
-      widget = await prepareSecurity(form);
+      const widget = await prepareSecurity(form, submission);
       const token = await securityToken(widget);
+      if (submission.cancelled || version !== navigationVersion) return null;
       // Keep the original button label; the spinner indicates progress.
       const response = await fetch(window.LO_KEY_CONTACT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ ...payload, turnstileToken: token }),
-        signal: AbortSignal.timeout(25000)
+        signal: AbortSignal.any([submission.controller.signal, AbortSignal.timeout(25000)])
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.success) throw new Error(result.error || 'We couldn’t save your submission. Please try again.');
+      if (submission.cancelled || version !== navigationVersion) return null;
       setStatus(form, '');
       return result;
     } catch (error) {
       const message = error.name === 'TypeError' || error.name === 'TimeoutError'
         ? 'We couldn’t reach Lo-Key. Check your connection and try again.'
         : error.message;
-      setStatus(form, message);
+      if (!submission.cancelled) setStatus(form, message);
       return null;
     } finally {
-      if (widget) {
-        try {
-          widget.turnstile.reset(widget.id);
-        } catch {
-          securityWidgets.delete(form);
-          form.querySelector('.alpha-security').replaceChildren();
-        }
-      }
+      removeSecurity(submission);
+      if (activeSubmission === submission) activeSubmission = null;
       form.removeAttribute('aria-busy');
       buttons.forEach((button) => { button.disabled = false; });
     }
@@ -435,25 +441,29 @@
         feedbackForm.elements.outcome.value = 'Couldn’t finish setup';
         showStage('feedback');
         break;
-      case 'another':
-        feedbackOnly = true;
-        feedbackForm.elements.outcome.value = '';
-        feedbackForm.elements.notes.value = '';
-        setStatus(feedbackForm, '');
-        showStage('feedback');
-        break;
       case 'back':
-        if (stage === 'details') showStage('welcome');
-        else if (stage === 'feedback') showStage(feedbackOnly ? 'welcome' : 'install');
-        else if (installIndex === 0) showStage('details');
-        else {
-          installIndex -= 1;
-          showStage('install');
-        }
+        history.back();
         break;
     }
   });
 
+  window.addEventListener('popstate', event => {
+    const snapshot = event.state;
+    if (snapshot?.loKeySetup !== historyRun) {
+      // A previous page load has no reliable in-memory form state.
+      feedbackOnly = false; skippedInstall = false; installIndex = 0; testMode = 'handle';
+      showStage('welcome', true, 'replace');
+      return;
+    }
+    if (!(snapshot.stage in phases)) return;
+    installIndex = snapshot.installIndex;
+    feedbackOnly = snapshot.feedbackOnly;
+    skippedInstall = snapshot.skippedInstall;
+    testMode = snapshot.testMode || 'handle';
+    testOptions.querySelector(`[value="${testMode}"]`).checked = true;
+    showStage(snapshot.stage, true, 'none');
+  });
   main.hidden = false;
   progressBar.hidden = false;
+  showStage('welcome', false, 'replace');
 })();

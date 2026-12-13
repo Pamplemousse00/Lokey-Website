@@ -318,6 +318,7 @@
     document.body.insertAdjacentHTML('beforeend', `
       <div class="notify-modal-backdrop" aria-hidden="true">
         <section class="notify-modal" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title">
+          <div class="modal-scroll-content">
           <div class="notify-modal-header">
             <div>
               <p class="eyebrow">Coming soon</p>
@@ -338,6 +339,7 @@
               <button class="btn btn-primary" type="submit">Notify Me</button>
             </div>
           </form>
+                  </div>
         </section>
       </div>
     `);
@@ -745,6 +747,7 @@
     document.body.insertAdjacentHTML('beforeend', `
       <div class="review-modal-backdrop" aria-hidden="true">
         <section class="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+          <div class="modal-scroll-content">
           <div class="review-modal-header">
             <div>
               <p class="eyebrow">Share your experience</p>
@@ -803,6 +806,7 @@
               <button class="btn btn-primary" type="submit">Submit review</button>
             </div>
           </form>
+                  </div>
         </section>
       </div>
     `);
@@ -896,14 +900,6 @@
 
   const initializeReviewForm = () => {
     ensureReviewModal();
-    const reviewForm = document.querySelector('[data-review-form]');
-    const warmTurnstile = () => renderTurnstileForForm(reviewForm);
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(warmTurnstile, { timeout: 2500 });
-    } else {
-      window.setTimeout(warmTurnstile, 1200);
-    }
-
     document.querySelectorAll('[data-open-review]').forEach((button) => {
       button.addEventListener('click', () => openReviewModal());
     });
@@ -1211,6 +1207,7 @@
     document.body.insertAdjacentHTML('beforeend', `
       <div class="vehicle-request-modal-backdrop" aria-hidden="true">
         <section class="vehicle-request-modal" role="dialog" aria-modal="true" aria-labelledby="vehicle-request-modal-title">
+          <div class="modal-scroll-content">
           <div class="vehicle-request-modal-header">
             <div>
               <p class="eyebrow">Help expand compatibility</p>
@@ -1248,6 +1245,7 @@
               <button class="btn btn-primary" type="submit">Submit request</button>
             </div>
           </form>
+                  </div>
         </section>
       </div>
     `);

@@ -3909,3 +3909,41 @@ button { cursor: pointer; }
     border-radius: 18px;
   }
 }
+
+/* Keep the scroll track inside the rounded modal, not against the outer edge. */
+.review-modal, .vehicle-request-modal, .notify-modal {
+  display: flex; flex-direction: column; overflow: hidden; padding: 0;
+  max-height: min(90dvh, 900px);
+}
+.vehicle-request-modal { max-height: min(90dvh, 760px); }
+.modal-scroll-content {
+  min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin: 8px 8px 8px 0; padding: 22px 22px 22px 30px;
+  scrollbar-width: thin; scrollbar-color: #a1aab2 transparent;
+}
+.modal-scroll-content::-webkit-scrollbar { width: 8px; }
+.modal-scroll-content::-webkit-scrollbar-track { background: transparent; }
+.modal-scroll-content::-webkit-scrollbar-thumb { background: #a1aab2; border: 2px solid white; border-radius: 99px; }
+/* Draw the close mark geometrically instead of relying on the font's x glyph. */
+.cart-close, .review-modal-close, .all-reviews-modal-close,
+.vehicle-request-modal-close, .notify-modal-close {
+  position: relative; display: inline-grid; place-items: center;
+  flex: 0 0 42px; width: 42px; height: 42px; padding: 0;
+  font-size: 0; line-height: 1; color: var(--ink);
+}
+.cart-close::before, .cart-close::after,
+.review-modal-close::before, .review-modal-close::after,
+.all-reviews-modal-close::before, .all-reviews-modal-close::after,
+.vehicle-request-modal-close::before, .vehicle-request-modal-close::after,
+.notify-modal-close::before, .notify-modal-close::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 16px; height: 2px; border-radius: 1px; background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.cart-close::after, .review-modal-close::after, .all-reviews-modal-close::after,
+.vehicle-request-modal-close::after, .notify-modal-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+@media (max-width: 600px) {
+  .modal-scroll-content { padding: 15px 12px 15px 19px; margin-right: 7px; }
+}

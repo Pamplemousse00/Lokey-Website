@@ -130,11 +130,18 @@ function constantTimeEqual(left, right) {
   return difference === 0;
 }
 
-export function isAdminRequest(request, env) {
-  const configuredKey = String(env.ADMIN_API_KEY || "");
-  if (!configuredKey) return false;
-
+export function authenticatedAdmin(request, env) {
   const authorization = request.headers.get("Authorization") || "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-  return Boolean(match && constantTimeEqual(match[1].trim(), configuredKey));
+  if (!match) return null;
+  const key = match[1].trim();
+  const owner = String(env.ADMIN_API_KEY || "");
+  const uncle = String(env.ADMIN_API_KEY_ANNU || "");
+  if (owner && constantTimeEqual(key, owner)) return "Neeraj Ahluwalia";
+  if (uncle && constantTimeEqual(key, uncle)) return "Annu Dawar";
+  return null;
+}
+
+export function isAdminRequest(request, env) {
+  return authenticatedAdmin(request, env) !== null;
 }
