@@ -15,7 +15,7 @@
       title: 'Open your key fob.',
       steps: [
         'Follow the battery replacement instructions in your vehicle manual. Some fobs have a backup key you’ll need to slide out first.',
-        'Check the code on the old battery. It should say CR2032. Note which way the + side faces before you take it out.'
+        'Check the code on the old battery. It should say CR2032. Note which way the "+" (positive) side faces before you take it out.'
       ],
       tip: 'See a different battery code? Leave the old battery in place and tap “I’m stuck.”',
       diagram: 'open',
@@ -25,37 +25,62 @@
     {
       title: 'Swap in Lo-Key.',
       steps: [
-        'Remove the old battery as shown in your manual. Put Lo-Key in with the + side facing the same way.',
-        'Snap the fob closed and put the backup key back if you removed it.'
+        'Remove the old battery as shown in your manual. Put Lo-Key in with the "+" (positive) side facing the same way.',
+        'Close the fob and put the backup key back if you removed it.'
       ],
       tip: 'If the battery or cover won’t fit, stop and put the old battery back. Keep both batteries away from children.',
       diagram: 'swap',
-      caption: 'Match the + side to your old battery.',
+      caption: 'Match the "+" (positive) side to your old battery.',
       next: 'Battery installed'
     },
     {
-      title: 'Try sleep and wake.',
-      steps: [
-        'If your car unlocks through the door handle, lock it and set the fob down nearby. Leave the fob still for at least 3 minutes and keep other keys out of range.',
-        'Try the handle while the fob is still. The door should stay locked. Pick up the fob and try again. The door should unlock as usual.'
-      ],
-      tip: 'If your car has no handle-based unlock, just check the usual buttons. If your fob stops responding, swap back to the original battery and tell us what happened.',
+      title: 'Test sleep and wake.',
+      steps: [],
+      tip: '',
       diagram: 'test',
       caption: 'Set it down to sleep. Pick it up to wake.',
-      next: 'Pack my backup'
+      next: 'Continue to backup'
     },
     {
       title: 'Pack your backup battery.',
       steps: [
-        'Put your key fob in the small bag we included and tuck the original battery behind it.'
+        'Put your key fob in the small bag we included. Keep the original battery in its own insulating sleeve or pouch, then tuck it behind the fob.'
       ],
-      tip: 'Keep the bag with you whenever you take your key fob. If you need to swap back, the original battery is right there.',
+      tip: 'Keep the backup with you. Do not carry a loose coin cell against keys or metal objects; keep both batteries away from children.',
       diagram: 'backup',
-      caption: 'Slide the battery in through the open top.',
+      caption: 'Keep the backup battery insulated in the bag.',
       next: 'Backup packed'
     }
   ];
 
+  const testModes = {
+    handle: {
+      steps: [
+        'With the vehicle parked, confirm that keyless entry works normally. Lock the car and set the fob down within normal handle-unlock range. Keep any other keys out of range.',
+        'Leave the fob completely still for at least 3 minutes. Without moving it, try the door handle. The door should stay locked.',
+        'Pick up the fob and try the handle again. The door should unlock as usual.'
+      ],
+      tip: 'No handle-based unlock? Choose Push-button start above. Keep a backup key available so you cannot lock yourself out.'
+    },
+    start: {
+      steps: [
+        'Park outdoors, apply the parking brake and select Park (Neutral for a manual transmission). Keep other keys out of range.',
+        'Start the car normally, then turn the engine and ignition completely off. Place the fob on the driver’s seat or another stable spot in the cabin, away from the emergency key reader.',
+        'Wait at least 3 minutes without moving the fob. Try to start the car without disturbing the key. The car should not start or should report that the key is not detected.',
+        'Pick up the fob and try again. The car should start normally. Turn it off when finished.'
+      ],
+      tip: 'Choose a fob location before waiting that lets you safely operate the controls without touching it. Never run the engine in an enclosed space or unattended.'
+    },
+    buttons: {
+      steps: [
+        'With the vehicle parked, confirm the remote buttons work normally.',
+        'Leave the fob still for at least 3 minutes. Pick it up and check that the lock and unlock buttons work again.'
+      ],
+      tip: 'Picking up or pressing the fob can wake Lo-Key, so this checks normal operation after sleep, not whether passive entry or push-start was disabled.'
+    }
+  };
+  const testOptions = main.querySelector('[data-test-options]');
+  let testMode = 'handle';
   const installSegments = instructions.map(() => document.createElement('span'));
   progressBar.querySelector('.alpha-install-meter').replaceChildren(...installSegments);
 
@@ -170,14 +195,18 @@
       installSegments.forEach((segment, index) => {
         segment.classList.toggle('is-lit', index <= installIndex);
       });
-      const list = step.steps.map((instruction) => {
+      const testing = step.diagram === 'test';
+      testOptions.hidden = !testing;
+      const content = testing ? testModes[testMode] : step;
+      const list = content.steps.map((instruction) => {
         const item = document.createElement('li');
         item.textContent = instruction;
         return item;
       });
+      main.querySelector('[data-install-kicker]').textContent = `Installation / ${installIndex + 1} of ${instructions.length}`;
       main.querySelector('#install-title').textContent = step.title;
       main.querySelector('[data-instructions]').replaceChildren(...list);
-      main.querySelector('[data-install-tip]').textContent = step.tip;
+      main.querySelector('[data-install-tip]').textContent = testing ? `${content.tip} If your fob does not wake, reinstall the original battery and tell us what happened.` : content.tip;
       main.querySelector('[data-diagram]').dataset.diagram = step.diagram;
       main.querySelector('[data-diagram-caption]').textContent = step.caption;
       main.querySelector('[data-install-next]').textContent = step.next;
@@ -196,16 +225,23 @@
     }
   }
 
+  testOptions.addEventListener('change', (event) => {
+    if (event.target.name !== 'alpha-test-mode' || !testModes[event.target.value]) return;
+    testMode = event.target.value;
+    showStage('install', false);
+  });
+
   async function send(form, payload) {
     const buttons = [...form.querySelectorAll('button')];
     buttons.forEach((button) => { button.disabled = true; });
-    setStatus(form, 'Checking security…');
+    form.setAttribute('aria-busy', 'true');
+    setStatus(form, '');
     let widget;
 
     try {
       widget = await prepareSecurity(form);
       const token = await securityToken(widget);
-      setStatus(form, 'Sending…');
+      // Keep the original button label; the spinner indicates progress.
       const response = await fetch(window.LO_KEY_CONTACT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -231,6 +267,7 @@
           form.querySelector('.alpha-security').replaceChildren();
         }
       }
+      form.removeAttribute('aria-busy');
       buttons.forEach((button) => { button.disabled = false; });
     }
   }
@@ -282,6 +319,8 @@
         feedbackOnly = button.dataset.action === 'feedback-only';
         skippedInstall = feedbackOnly;
         installIndex = 0;
+        testMode = 'handle';
+        testOptions.querySelector('[value=handle]').checked = true;
         setStatus(detailsForm, '');
         showStage('details');
         break;
