@@ -166,7 +166,7 @@ export async function onRequestPost(context) {
     }, 202);
   }
 
-  const subject = alphaFeedback ? `Tester Feedback -- ${name}` : `[Lo-Key website] ${topic} — ${name}`;
+  const subject = alphaFeedback ? "[Lo-Key website] New Tester Feedback" : `[Lo-Key website] ${topic} — ${name}`;
   const emailFields = [
     ["Name", name],
     ["Email", email],
@@ -188,12 +188,13 @@ export async function onRequestPost(context) {
     `<tr><th align="left">${label}</th><td>${escapeHtml(value)}</td></tr>`
   ).join("\n      ");
   const htmlBody = `
-    <h2>New Lo-Key website message</h2>
+    <h2>${alphaFeedback ? "New Lo-Key tester feedback" : "New Lo-Key website message"}</h2>
     <table cellpadding="6" cellspacing="0" style="border-collapse:collapse">
       ${htmlRows}
     </table>
-    <h3>Message</h3>
-    <p style="white-space:pre-wrap">${escapeHtml(message)}</p>`;
+    ${alphaFeedback
+      ? `<p>${escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>")}</p>`
+      : `<h3>Message</h3><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`}`;
 
   try {
     const response = await fetch("https://api.resend.com/emails", {

@@ -8,9 +8,9 @@
   <title>Lo-Key Setup</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="/assets/css/alpha.css?v=13">
+  <link rel="stylesheet" href="/assets/css/alpha.css?v=14">
   <script defer src="/assets/js/vehicle-request-config.js?v=8"></script>
-  <script defer src="/assets/js/alpha.js?v=13"></script>
+  <script defer src="/assets/js/alpha.js?v=14"></script>
 </head>
 <body class="alpha">
   <a class="skip-link" href="#alpha-main">Skip to setup</a>
@@ -47,6 +47,10 @@
           <img src="/assets/cr2032-hero.png" width="1076" height="661" alt="Two silver coin cells, one marked CR2032">
           <figcaption><span>THE SMART KEY-FOB BATTERY</span><strong>CR2032</strong></figcaption>
         </figure>
+        <div class="alpha-actions">
+          <button class="btn btn-primary" type="button" data-action="start">Start setup <span aria-hidden="true">→</span></button>
+          <button class="alpha-text-button" type="button" data-action="feedback-only">Already installed? Share feedback</button>
+        </div>
         <dl class="alpha-welcome-guide">
           <div>
             <dt>01 / Install &amp; test</dt>
@@ -54,13 +58,9 @@
           </div>
           <div>
             <dt>02 / Tell us how it went</dt>
-            <dd>Keep your original battery as a backup. Share feedback at the end or select <strong>I’m stuck</strong> at any step.</dd>
+            <dd>Keep your original battery in the backup keychain holder and share feedback at the end or select <strong>I’m stuck</strong> at any step.</dd>
           </div>
         </dl>
-        <div class="alpha-actions">
-          <button class="btn btn-primary" type="button" data-action="start">Start setup <span aria-hidden="true">→</span></button>
-          <button class="alpha-text-button" type="button" data-action="feedback-only">Already installed? Share feedback</button>
-        </div>
       </section>
 
       <section class="alpha-stage alpha-form-stage" data-stage="details" aria-labelledby="details-title" hidden>
@@ -125,8 +125,8 @@
         </figure>
         <div class="alpha-instruction-copy">
           <fieldset class="alpha-test-options" data-test-options hidden>
-            <legend>Choose your vehicle’s feature</legend>
-            <label><input type="radio" name="alpha-test-mode" value="handle" checked><span>Keyless door entry</span></label>
+            <legend>Choose one vehicle feature to test</legend>
+            <label><input type="radio" name="alpha-test-mode" value="handle" checked><span>Keyless door entry (car unlocks when you pull the door handle)</span></label>
             <label><input type="radio" name="alpha-test-mode" value="start"><span>Push-button start</span></label>
             <label><input type="radio" name="alpha-test-mode" value="buttons"><span>Neither / remote buttons only</span></label>
           </fieldset>
@@ -179,7 +179,7 @@
           <img src="/assets/hero-keyfob.webp" width="1672" height="941" alt="A car key fob resting beside a parked vehicle at dusk">
         </figure>
         <div class="alpha-actions">
-          <button class="btn btn-primary" type="button" data-action="another">Send another note <span aria-hidden="true">→</span></button>
+          <button class="btn btn-primary" type="button" data-action="another">Leave additional feedback <span aria-hidden="true">→</span></button>
         </div>
       </section>
     </main>

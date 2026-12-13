@@ -17,7 +17,7 @@
         'Follow the battery replacement instructions in your vehicle manual. Some fobs have a backup key you’ll need to slide out first.',
         'Check the code on the old battery. It should say CR2032. Note which way the "+" (positive) side faces before you take it out.'
       ],
-      tip: 'See a different battery code? Leave the old battery in place and tap “I’m stuck.”',
+      tip: 'See something other than CR2032? Leave the old battery in place and tap “I’m stuck.”',
       diagram: 'open',
       caption: 'Key fobs open in different ways. Check your manual.',
       next: 'My battery says CR2032'
@@ -28,7 +28,7 @@
         'Remove the old battery as shown in your manual. Put Lo-Key in with the "+" (positive) side facing the same way.',
         'Close the fob and put the backup key back if you removed it.'
       ],
-      tip: 'If the battery or cover won’t fit, stop and put the old battery back. Keep both batteries away from children.',
+      tip: 'If the battery or cover won’t fit, stop and put the old battery back.',
       diagram: 'swap',
       caption: 'Match the "+" (positive) side to your old battery.',
       next: 'Battery installed'
@@ -42,14 +42,16 @@
       next: 'Continue to backup'
     },
     {
-      title: 'Pack your backup battery.',
+      title: 'Store your backup battery.',
       steps: [
-        'Put your key fob in the small bag we included. Keep the original battery in its own insulating sleeve or pouch, then tuck it behind the fob.'
+        'Put the original CR2032 into the backup keychain holder we included.',
+        'Attach the keychain holder to your key ring so the backup battery stays with you.',
+        'If there are any issues later, swap the original battery back into your fob.'
       ],
-      tip: 'Keep the backup with you. Do not carry a loose coin cell against keys or metal objects; keep both batteries away from children.',
+      tip: 'Keep the backup battery in its holder. Do not carry a loose coin cell against keys or other metal objects.',
       diagram: 'backup',
-      caption: 'Keep the backup battery insulated in the bag.',
-      next: 'Backup packed'
+      caption: 'Keep the backup battery insulated in the keychain holder.',
+      next: 'Backup secured'
     }
   ];
 
@@ -305,8 +307,8 @@
     });
     if (!result) return;
     main.querySelector('[data-confirmation]').textContent = result.queued
-      ? 'Your feedback was saved for the Lo-Key team. The email alert couldn’t be sent.'
-      : 'Your feedback was sent to the Lo-Key team. Thanks for helping us improve it.';
+      ? 'Thanks for testing Lo-Key. Enjoy the added protection and peace of mind. If any issues come up in the coming months, please let us know.'
+      : 'Thanks for testing Lo-Key. Enjoy the added protection and peace of mind, and if any issues come up in the coming months, please let us know.';
     showStage('done');
   });
 
@@ -315,14 +317,22 @@
     if (!button) return;
     switch (button.dataset.action) {
       case 'start':
-      case 'feedback-only':
-        feedbackOnly = button.dataset.action === 'feedback-only';
-        skippedInstall = feedbackOnly;
+        feedbackOnly = false;
+        skippedInstall = false;
         installIndex = 0;
         testMode = 'handle';
         testOptions.querySelector('[value=handle]').checked = true;
         setStatus(detailsForm, '');
         showStage('details');
+        break;
+      case 'feedback-only':
+        feedbackOnly = true;
+        skippedInstall = true;
+        installIndex = 0;
+        tester = tester || {};
+        setStatus(feedbackForm, '');
+        feedbackForm.reset();
+        showStage('feedback');
         break;
       case 'install-next':
         if (installIndex < instructions.length - 1) {
@@ -340,12 +350,14 @@
         showStage('feedback');
         break;
       case 'another':
+        feedbackOnly = true;
         feedbackForm.reset();
+        setStatus(feedbackForm, '');
         showStage('feedback');
         break;
       case 'back':
         if (stage === 'details') showStage('welcome');
-        else if (stage === 'feedback') showStage(feedbackOnly ? 'details' : 'install');
+        else if (stage === 'feedback') showStage(feedbackOnly ? 'welcome' : 'install');
         else if (installIndex === 0) showStage('details');
         else {
           installIndex -= 1;

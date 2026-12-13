@@ -682,3 +682,110 @@ html:has(body.alpha) { scroll-padding-top: calc(116px + env(safe-area-inset-top,
   .alpha-outcomes { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .alpha-form[aria-busy="true"] .btn-primary .alpha-submit-icon { animation: none; } }
+
+/* Iteration refinements for setup flow */
+.alpha-progress-panel {
+  top: 0;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-right: max(env(safe-area-inset-right, 0px), 0px);
+  padding-left: max(env(safe-area-inset-left, 0px), 0px);
+}
+.alpha-brand-row {
+  min-height: 44px;
+}
+.alpha-welcome > .alpha-actions {
+  align-items: flex-start;
+  gap: 10px;
+}
+.alpha-welcome > .alpha-actions .btn-primary {
+  width: 100%;
+  max-width: 420px;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+.alpha-welcome > .alpha-welcome-guide {
+  margin-top: 2px;
+}
+.alpha-test-options label {
+  align-items: flex-start;
+}
+.alpha-test-options label span {
+  line-height: 1.4;
+}
+.alpha-diagram[data-diagram="backup"] {
+  min-height: clamp(220px, 33svh, 295px);
+}
+.alpha-backup-pack {
+  height: min(74%, 214px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-20%, 10%);
+}
+.alpha-backup-bag {
+  width: 72%;
+  height: 72%;
+  margin: auto;
+  border: 1px solid #81b9c4;
+  border-top: 1px solid #81b9c4;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #8de8ee26, #76d7e008);
+  box-shadow: inset 0 0 0 4px #c4faff0d, 0 12px 18px #0004;
+}
+.alpha-backup-bag::before,
+.alpha-backup-bag::after {
+  position: absolute;
+  content: '';
+}
+.alpha-backup-bag::before {
+  inset: -22% auto auto 50%;
+  width: 28%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border: 3px solid #9fe3e7;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 6px #0b19285f;
+}
+.alpha-backup-bag::after {
+  inset: 18% 18% auto;
+  height: 0;
+  border-top: 1px solid #81b9c480;
+}
+.alpha-backup-bag .alpha-fob-cover {
+  z-index: 2;
+  top: 26%;
+  left: 18%;
+  width: auto;
+  height: 56%;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 0 0 3px #14293b, 2px 4px 0 #070f19, 4px 8px 10px #0005;
+}
+.alpha-backup-pack .alpha-cell {
+  inset: -8% auto auto 120%;
+  width: 38%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: none;
+  box-shadow: 0 3px 0 #546673;
+}
+.alpha-backup-pack .alpha-backup-destination {
+  inset: 45% auto auto 50%;
+}
+.alpha-backup-arrow {
+  top: 4%;
+  left: 68%;
+  width: 48%;
+}
+@media (min-width: 800px) {
+  .alpha-welcome > .alpha-actions { grid-row: 2; }
+  .alpha-welcome > .alpha-welcome-guide { grid-row: 3; }
+}
+@media (max-width: 799px) {
+  .alpha-brand-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .alpha-help-link {
+    margin-left: auto;
+  }
+}
