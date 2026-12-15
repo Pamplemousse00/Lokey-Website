@@ -106,8 +106,8 @@ export async function onRequestPost(context) {
       const notes = textField(data.notes, 2200);
       message = [
         `Setup result: ${outcome}`,
-        "Reported from: Lo-Key Setup",
-        notes && `\n${notes}`,
+        `Additional feedback: ${notes || "None provided"}`,
+        "\nReported from: Lo-Key Setup",
       ].filter(Boolean).join("\n");
     }
   }
@@ -185,7 +185,7 @@ export async function onRequestPost(context) {
     }, 202);
   }
 
-  const subject = alphaFeedback ? "[Lo-Key website] New Tester Feedback" : `[Lo-Key website] ${topic} — ${name}`;
+  const subject = alphaFeedback ? "New Tester Feedback" : `${topic} — ${name}`;
   const emailFields = [
     ["Name", name],
     ["Email", email],

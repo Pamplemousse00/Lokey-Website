@@ -66,7 +66,7 @@ async function sendAdminSignupAlert({ env, notificationId, email, subscribedAt, 
       body: JSON.stringify({
         from,
         to,
-        subject: `[Lo-Key website] New Notify Me signup — ${email}`,
+        subject: `New Notify Me signup — ${email}`,
         text: textBody,
         html: htmlBody,
       }),

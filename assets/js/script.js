@@ -541,17 +541,45 @@
     const starsElement = backdrop.querySelector('[data-all-reviews-stars]');
     const reviews = getReviews();
     const sorted = sortReviews(reviews, sort?.value || 'recent');
-    const average = reviews.length
-      ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length
-      : 0;
-    const averageText = reviews.length ? average.toFixed(1) : '—';
-    const roundedAverage = reviews.length ? Math.round(average) : 0;
+    const summary = window.LO_KEY_REVIEW_SUMMARY;
+    const serverDistribution = summary?.ratingDistribution;
+    const fullCounts = [1, 2, 3, 4, 5].map(rating => Number(serverDistribution?.[rating]));
+    const hasFullDistribution = fullCounts.every(n => Number.isInteger(n) && n >= 0)
+      && fullCounts.reduce((sum, n) => sum + n, 0) === Number(summary?.reviewCount);
+    const totalReviews = hasFullDistribution ? Number(summary.reviewCount) : reviews.length;
+    const average = totalReviews ? (hasFullDistribution
+      ? fullCounts.reduce((sum, n, i) => sum + n * (i + 1), 0) / totalReviews
+      : reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length) : 0;
+    const averageText = totalReviews ? average.toFixed(1) : '—';
+    const roundedAverage = totalReviews ? Math.round(average) : 0;
 
-    if (count) count.textContent = `${sorted.length} ${sorted.length === 1 ? 'review' : 'reviews'}`;
+    if (count) count.textContent = `${totalReviews} ${totalReviews === 1 ? 'review' : 'reviews'}`;
+    const notice = backdrop.querySelector('[data-all-reviews-limit]');
+    if (notice) {
+      notice.hidden = totalReviews <= sorted.length;
+      notice.textContent = totalReviews > sorted.length ? `Showing the ${sorted.length} most recently published reviews. Rating distribution includes all ${totalReviews}.` : '';
+    }
     if (averageElement) averageElement.textContent = averageText;
     if (starsElement) {
       starsElement.textContent = `${'★'.repeat(roundedAverage)}${'☆'.repeat(5 - roundedAverage)}`;
-      starsElement.setAttribute('aria-label', reviews.length ? `${averageText} out of 5 stars` : 'No reviews yet');
+      starsElement.setAttribute('aria-label', totalReviews ? `${averageText} out of 5 stars` : 'No reviews yet');
+    }
+    const distribution = backdrop.querySelector('[data-all-reviews-distribution]');
+    if (distribution) {
+      const counts = hasFullDistribution ? [0, ...fullCounts] : [0, 0, 0, 0, 0, 0];
+      if (!hasFullDistribution) reviews.forEach(review => {
+        const rating = Number(review.rating);
+        if (Number.isInteger(rating) && rating >= 1 && rating <= 5) counts[rating]++;
+      });
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      distribution.innerHTML = [5, 4, 3, 2, 1].map(rating => {
+        const percentage = total ? counts[rating] / total * 100 : 0;
+        return `<div class="review-distribution-row" role="listitem" aria-label="${rating} stars: ${counts[rating]} reviews (${Math.round(percentage)} percent)">
+          <span aria-hidden="true">${rating} <span class="distribution-star">★</span></span>
+          <span class="review-distribution-track" aria-hidden="true"><span style="width:${percentage}%"></span></span>
+          <span class="review-distribution-count" aria-hidden="true">${counts[rating]}</span>
+        </div>`;
+      }).join('');
     }
     if (list) {
       list.innerHTML = sorted.length
@@ -567,7 +595,7 @@
       <div class="all-reviews-modal-backdrop" aria-hidden="true">
         <section class="all-reviews-modal" role="dialog" aria-modal="true" aria-labelledby="all-reviews-modal-title">
           <div class="all-reviews-modal-header">
-            <div>
+            <div class="all-reviews-modal-summary">
               <p class="eyebrow">Customer feedback</p>
               <h2 id="all-reviews-modal-title">All reviews</h2>
               <div class="all-reviews-modal-rating" aria-label="Overall customer rating">
@@ -576,18 +604,20 @@
                 <span data-all-reviews-count>0 reviews</span>
               </div>
             </div>
+            <div class="review-distribution" role="list" aria-label="Star rating distribution" data-all-reviews-distribution></div>
+            <div class="all-reviews-modal-toolbar">
+              <label class="review-sort-label"><span>Sort reviews</span>
+                <select class="review-sort" data-all-reviews-sort>
+                  <option value="recent">Most recent</option>
+                  <option value="top">Top rated</option>
+                  <option value="lowest">Lowest rated</option>
+                </select>
+              </label>
+              <button class="review-write-button" type="button" data-open-review-from-all>Write a review</button>
+            </div>
             <button class="all-reviews-modal-close" type="button" aria-label="Close all reviews">×</button>
           </div>
-          <div class="all-reviews-modal-toolbar">
-            <label class="review-sort-label">Sort reviews
-              <select class="review-sort" data-all-reviews-sort>
-                <option value="recent">Most recent</option>
-                <option value="top">Top rated</option>
-                <option value="lowest">Lowest rated</option>
-              </select>
-            </label>
-            <button class="review-write-button" type="button" data-open-review-from-all>Write a review</button>
-          </div>
+          <p class="all-reviews-limit" data-all-reviews-limit hidden></p>
           <div class="all-reviews-list" data-all-reviews-list aria-live="polite"></div>
         </section>
       </div>

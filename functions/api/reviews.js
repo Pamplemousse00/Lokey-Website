@@ -29,7 +29,12 @@ export async function onRequestGet(context) {
     const summaryRow = await context.env.DB.prepare(`
       SELECT
         COUNT(*) AS review_count,
-        ROUND(AVG(rating), 2) AS rating_value
+        ROUND(AVG(rating), 2) AS rating_value,
+        SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END) AS stars_5,
+        SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END) AS stars_4,
+        SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END) AS stars_3,
+        SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) AS stars_2,
+        SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) AS stars_1
       FROM reviews
       WHERE approved = 1
         AND moderation_status = 'approved'
@@ -48,7 +53,10 @@ export async function onRequestGet(context) {
         reviews,
         summary: {
           reviewCount,
-          ratingValue
+          ratingValue,
+          ratingDistribution: Object.fromEntries([1, 2, 3, 4, 5].map(rating =>
+            [rating, Number(summaryRow?.[`stars_${rating}`] || 0)]
+          ))
         }
       },
       200,
