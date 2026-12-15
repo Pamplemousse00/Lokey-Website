@@ -478,22 +478,43 @@
     return '<div class="review-verification review-verification-unverified">Purchase not verified</div>';
   };
 
+  // R2 object names are normalized from the existing public vehicle label.
+  // Exact matches only: an unknown vehicle receives a neutral car icon.
+  const reviewVehicleKey = (vehicle) => {
+    const slug = String(vehicle || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)+$/.test(slug) && slug.length <= 110 ? slug : '';
+  };
+  const reviewVehicleIcon = (vehicle) => {
+    const key = reviewVehicleKey(vehicle);
+    return key ? `/api/vehicle-icons/${key}` : '/assets/vehicle-generic.svg';
+  };
+  // Capture image failures without inline event handlers or retry loops.
+  document.addEventListener('error', (event) => {
+    const image = event.target;
+    if (image instanceof HTMLImageElement && image.classList.contains('review-car-icon') && !image.dataset.fallback) {
+      image.dataset.fallback = 'true';
+      image.src = '/assets/vehicle-generic.svg';
+    }
+  }, true);
+
   const reviewCardMarkup = (review) => `
     <article class="review-card">
-      <div class="review-card-top">
-        ${starMarkup(review.rating)}
-        <time datetime="${escapeHTML(review.date)}">${escapeHTML(formatReviewDate(review.date))}</time>
-      </div>
-      <h3>${escapeHTML(review.title)}</h3>
-      <p class="review-body">${escapeHTML(review.body)}</p>
-      ${review.vehicle ? `<p class="review-vehicle"><strong>Vehicle:</strong> ${escapeHTML(review.vehicle)}</p>` : ''}
-      <div class="review-author">
-        <div>
-          <strong>${escapeHTML(review.name)}</strong>
-          <span>${escapeHTML(review.country)}</span>
+      <div class="review-content">
+        <div class="review-card-top">
+          ${starMarkup(review.rating)}
+          <time datetime="${escapeHTML(review.date)}">${escapeHTML(formatReviewDate(review.date))}</time>
         </div>
-        ${reviewVerificationMarkup(review)}
+        <h3>${escapeHTML(review.title)}</h3>
+        <p class="review-body">${escapeHTML(review.body)}</p>
       </div>
+      <aside class="review-profile" aria-label="Reviewer information">
+        <img class="review-car-icon" src="${reviewVehicleIcon(review.vehicle)}" alt="" width="120" height="64" loading="lazy" decoding="async">
+        <strong class="review-profile-name">${escapeHTML(review.name)}</strong>
+        ${review.country ? `<span class="review-profile-location">${escapeHTML(review.country)}</span>` : ''}
+        ${review.vehicle ? `<span class="review-profile-vehicle">${escapeHTML(review.vehicle)}</span>` : ''}
+        ${reviewVerificationMarkup(review)}
+      </aside>
     </article>`;
 
   const updateReviewSummary = (reviews) => {
