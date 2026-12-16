@@ -45,7 +45,10 @@ export async function onRequestPost(context) {
   const topic = textField(data.topic, 60);
   const alphaSetup = topic === alphaSetupTopic;
   const alphaFeedback = topic === alphaFeedbackTopic;
-  const alphaSubmission = alphaSetup || alphaFeedback;
+  // Cached older setup clients may still POST at step one. Acknowledge
+  // without saving any personal data, running a challenge, or touching D1.
+  if (alphaSetup) return json({ success: true, deferred: true }, 200);
+  const alphaSubmission = alphaFeedback;
   const rateLimit = await checkRateLimit({
     env: context.env,
     request: context.request,
@@ -93,7 +96,6 @@ export async function onRequestPost(context) {
     }
     if (!normalizeVehicleValue(make) || !normalizeVehicleValue(model)) return json({ success: false, error: "Enter your vehicle make and model." }, 400);
     vehicle = `${year} ${make} ${model}`;
-    message = "Tester details saved at the start of setup.";
 
     if (alphaFeedback) {
       const outcome = textField(data.outcome, 60);
@@ -130,7 +132,7 @@ export async function onRequestPost(context) {
       orderNumber,
       vehicle,
       message,
-      alphaSetup ? "not_requested" : "pending",
+      "pending",
       submittedAt,
       pageUrl,
       userAgent
@@ -153,8 +155,6 @@ export async function onRequestPost(context) {
     console.error("Contact-message database error:", error);
     return json({ success: false, error: "The message could not be saved. Please try again." }, 500);
   }
-
-  if (alphaSetup) return json({ success: true, messageId }, 201);
 
   const { env } = context;
   const { apiKey, from, to } = alphaFeedback ? getNotifyEmailConfig(env) : {

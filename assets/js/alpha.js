@@ -93,7 +93,6 @@
   let feedbackOnly = false;
   let skippedInstall = false;
   let tester;
-  let savedDetails;
   let securityScript;
   let securityLoadAttempt = 0;
 
@@ -363,16 +362,12 @@
     }
   }
 
-  detailsForm.addEventListener('submit', async (event) => {
+  // Validate locally; no security challenge, API request or D1 write until feedback.
+  detailsForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const details = readTester(detailsForm);
     if (!details) return;
-
-    if (!feedbackOnly && JSON.stringify(details) !== savedDetails) {
-      const result = await send(detailsForm, { ...details, topic: 'Alpha tester setup' });
-      if (!result) return;
-      savedDetails = JSON.stringify(details);
-    }
+    setStatus(detailsForm, '');
     tester = details;
     showStage(feedbackOnly ? 'feedback' : 'install');
   });

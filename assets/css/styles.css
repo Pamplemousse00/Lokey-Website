@@ -4054,3 +4054,22 @@ button { cursor: pointer; }
   .review-profile .review-verification { grid-area: verification; margin: 0; }
   .review-card-top { gap: 8px; }
 }
+
+/* Branded product photography and tall retail-packaging concept. */
+.product-image-card[data-image-format="battery"] img {
+  width: 94%; max-width: 100%; height: auto;
+  border-radius: 12px;
+}
+.product-image-card[data-image-format="packaging"] img {
+  width: auto; height: auto; max-width: 94%; max-height: 570px;
+  margin-block: 14px 40px; border-radius: 12px;
+}
+@media (max-width: 1100px) {
+  .product-image-card[data-image-format="packaging"] img { max-height: 370px; }
+}
+@media (max-width: 480px) {
+  .product-image-card[data-image-format="packaging"] img { max-height: 340px; }
+}
+@media (max-width: 620px) {
+  .product-gallery-layout .product-image-card { width: 100%; min-width: 0; }
+}

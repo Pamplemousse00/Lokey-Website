@@ -695,3 +695,19 @@ body.alpha { display: flex; flex-direction: column; }
   .alpha-header-inner { width: calc(100% - 28px); }
   .alpha-header-label { display: none; }
 }
+
+/* Full, uncropped branded battery photo on the welcome screen. */
+.alpha-welcome > .alpha-product {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  padding: 12px 12px 0;
+  background: #101f32;
+}
+.alpha-welcome > .alpha-product > img {
+  display: block; width: 100%; height: 100%; min-height: 0;
+  margin: 0; transform: none; filter: none;
+  object-fit: contain; border-radius: 12px;
+}
+.alpha-welcome > .alpha-product > figcaption {
+  position: static; padding: 10px 3px; border-top: 0;
+}

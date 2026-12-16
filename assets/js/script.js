@@ -1008,6 +1008,7 @@
       mainImage.classList.add('is-changing');
       window.setTimeout(() => {
         mainImage.src = image.src;
+        if (imageCard) imageCard.dataset.imageFormat = image.format || 'exploded';
         mainImage.alt = image.alt || 'Lo-Key product image';
         if (zoomPreview) zoomPreview.style.backgroundImage = `url("${image.src}")`;
         if (label) label.textContent = image.label || 'Product image';

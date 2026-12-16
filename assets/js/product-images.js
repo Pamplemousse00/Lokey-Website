@@ -5,13 +5,15 @@ window.LO_KEY_PRODUCT_IMAGES = [
     label: 'Inside Lo-Key'
   },
   {
-    src: 'assets/cr2032-hero.png',
-    alt: 'CR2032 lithium coin cells showing the familiar battery form factor',
-    label: 'CR2032 format'
+    src: 'assets/lokey-coin-cells.webp',
+    alt: 'Lo-Key CR2032-compatible coin cells with laser-engraved logo, positive terminal marking and 3V rating',
+    label: 'CR2032 format',
+    format: 'battery'
   },
   {
-    src: 'assets/hero-keyfob.webp',
-    alt: 'Car key fob beside a vehicle illustrating the Lo-Key use case',
-    label: 'Made for your key'
+    src: 'assets/lokey-packaging.webp',
+    alt: 'Concept rendering of the Lo-Key anti-theft battery in a navy and turquoise retail blister package',
+    label: 'Packaging concept',
+    format: 'packaging'
   }
 ];
