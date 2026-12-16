@@ -487,7 +487,7 @@
   };
   const reviewVehicleIcon = (vehicle) => {
     const key = reviewVehicleKey(vehicle);
-    return key ? `/api/vehicle-icons/${key}` : '/assets/vehicle-generic.svg';
+    return key ? `/api/vehicle-icons/${key}?v=10` : '/assets/vehicle-generic.svg';
   };
   // Capture image failures without inline event handlers or retry loops.
   document.addEventListener('error', (event) => {
@@ -503,7 +503,10 @@
       <div class="review-content">
         <div class="review-card-top">
           ${starMarkup(review.rating)}
-          <time datetime="${escapeHTML(review.date)}">${escapeHTML(formatReviewDate(review.date))}</time>
+          <div class="review-card-meta">
+            ${reviewVerificationMarkup(review)}
+            <time datetime="${escapeHTML(review.date)}">${escapeHTML(formatReviewDate(review.date))}</time>
+          </div>
         </div>
         <h3>${escapeHTML(review.title)}</h3>
         <p class="review-body">${escapeHTML(review.body)}</p>
@@ -513,7 +516,6 @@
         <strong class="review-profile-name">${escapeHTML(review.name)}</strong>
         ${review.country ? `<span class="review-profile-location">${escapeHTML(review.country)}</span>` : ''}
         ${review.vehicle ? `<span class="review-profile-vehicle">${escapeHTML(review.vehicle)}</span>` : ''}
-        ${reviewVerificationMarkup(review)}
       </aside>
     </article>`;
 

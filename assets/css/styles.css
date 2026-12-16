@@ -4073,3 +4073,27 @@ button { cursor: pointer; }
 @media (max-width: 620px) {
   .product-gallery-layout .product-image-card { width: 100%; min-width: 0; }
 }
+
+
+/* V10: photographic vehicle profiles and compact review metadata. */
+.review-card-top { flex-wrap: wrap; gap: 8px 12px; }
+.review-card-meta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 4px 12px; margin-left: auto; min-width: 0;
+}
+.review-card-meta .review-verification { margin: 0; font-size: .74rem; line-height: 1.25; }
+.review-card-meta time { flex-shrink: 0; }
+.reviews-section .review-card .review-stars,
+.all-reviews-modal .review-card .review-stars { font-size: 1.38rem; letter-spacing: .09em; }
+.review-card .review-car-icon { width: min(100%, 112px); height: 76px; object-fit: contain; mix-blend-mode: multiply; }
+.all-reviews-list .review-card .review-car-icon { width: min(100%, 104px); height: 72px; }
+@media (max-width: 580px) {
+  .review-profile, .all-reviews-list .review-profile {
+    grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'car name vehicle' 'car location vehicle';
+  }
+  .review-card .review-profile .review-car-icon { width: 66px; height: 49px; }
+  .review-card-meta { gap: 4px 9px; }
+  .reviews-section .review-card .review-stars,
+  .all-reviews-modal .review-card .review-stars { font-size: 1.31rem; }
+}
