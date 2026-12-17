@@ -1,7 +1,9 @@
-# Vehicle icon library (V8)
+# Review vehicles
 
-Create a private Cloudflare R2 bucket named `lokey-vehicle-icons`. In the Pages project, Settings > Bindings > Add > R2 bucket, bind it as `VEHICLE_ICONS` for Production (and Preview if desired), then redeploy. No public bucket URL, custom domain, token, D1 migration or CORS setting is required.
+All 49 WebP icons ship in assets/vehicle-icons. Deploy the site as usual. No upload or database change is required. The year and trim stay in each review.
 
-Upload individual WebP files to the bucket root, not the ZIP. The name is the review vehicle label in lowercase, accents removed, punctuation/spaces replaced with a single hyphen, followed by `.webp`. Example: `2023 Honda Civic` -> `2023-honda-civic.webp`. A label including a trim needs its own exact key, e.g. `2023-honda-civic-touring.webp`. Reuse artwork for another year/trim only when appropriate. Missing or invalid keys and unconfigured buckets use a local generic icon. The website uses the existing public review country and vehicle fields; it does not infer a city or collect new personal information. Keep icons transparent, landscape 240 x 112 pixels or similar, under 128 KiB, and use artwork you have rights to use. The separate starter pack contains illustrative, not manufacturer-supplied, icons. The public route is `/api/vehicle-icons/2023-honda-civic`.
+The browser maps known models to a fixed key in assets/js/script.js. For example, both 2012 Honda Civic and 2026 Honda Civic Touring request /api/vehicle-icons/honda-civic?v=12. Unknown vehicles display the generic icon.
 
-Successful images are browser-cached for an hour and eligible for shared caching for a day; missing images redirect to the fallback for five minutes. If replacing an existing image, allow for expiry or purge the relevant cache. Only WebP images with valid normalized keys are served; the bucket should contain only public car images. Test the known route after deploying, then check the homepage, product reviews and All reviews dialog. No changes to CRM/welcome emails.
+An optional private R2 bucket bound as VEHICLE_ICONS takes priority. Upload extracted .webp files at its root with their exact filenames. Replace any earlier files with matching names. The endpoint accepts only listed model keys and WebP objects up to 128 KiB. Missing objects or an unavailable bucket redirect to the packaged images. Purge cached URLs after replacing old artwork if needed.
+
+To add a model, include its transparent 200 by 200 WebP in assets/vehicle-icons, add its key to reviewModels and to the allowlist in functions/api/vehicle-icons/[key].js, then test the model with and without a year.

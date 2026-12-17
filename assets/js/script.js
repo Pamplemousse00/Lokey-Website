@@ -478,16 +478,92 @@
     return '<div class="review-verification review-verification-unverified">Purchase not verified</div>';
   };
 
-  // R2 object names are normalized from the existing public vehicle label.
-  // Exact matches only: an unknown vehicle receives a neutral car icon.
+  // One front view per model. The original vehicle description stays on the card.
+  const reviewModels = [
+    "ford-f-150",
+    "chevrolet-silverado-1500",
+    "toyota-camry",
+    "honda-cr-v",
+    "honda-accord",
+    "toyota-rav4",
+    "honda-civic",
+    "toyota-corolla",
+    "toyota-tacoma",
+    "ram-1500",
+    "gmc-sierra-1500",
+    "ford-explorer",
+    "ford-escape",
+    "chevrolet-equinox",
+    "nissan-altima",
+    "ford-f-250-super-duty",
+    "jeep-grand-cherokee",
+    "nissan-rogue",
+    "toyota-highlander",
+    "toyota-tundra",
+    "chevrolet-silverado-2500hd",
+    "subaru-outback",
+    "subaru-forester",
+    "chevrolet-tahoe",
+    "honda-pilot",
+    "jeep-wrangler",
+    "ford-fusion",
+    "toyota-4runner",
+    "hyundai-elantra",
+    "nissan-sentra",
+    "honda-odyssey",
+    "toyota-sienna",
+    "chevrolet-malibu",
+    "hyundai-sonata",
+    "ford-mustang",
+    "mazda-cx-5",
+    "ford-edge",
+    "hyundai-tucson",
+    "hyundai-santa-fe",
+    "chevrolet-traverse",
+    "jeep-cherokee",
+    "nissan-pathfinder",
+    "dodge-grand-caravan",
+    "kia-sorento",
+    "ford-focus",
+    "toyota-prius",
+    "lexus-rx",
+    "subaru-crosstrek",
+    "volkswagen-jetta"
+  ];
+  const reviewModelAliases = new Map();
+  for (const key of reviewModels) {
+    const compact = key.replaceAll('-', '');
+    reviewModelAliases.set(compact, key);
+    reviewModelAliases.set(compact.slice(key.indexOf('-')), key);
+  }
+  for (const [alias, key] of Object.entries({
+    silverado: 'chevrolet-silverado-1500', silveradold: 'chevrolet-silverado-1500',
+    silverado2500: 'chevrolet-silverado-2500hd', sierra: 'gmc-sierra-1500',
+    f250: 'ford-f-250-super-duty', superdutyf250: 'ford-f-250-super-duty',
+    dodgegrandcaravan: 'dodge-grand-caravan', dodgeram1500: 'ram-1500',
+    xvcrosstrek: 'subaru-crosstrek', tuscon: 'hyundai-tucson'
+  })) {
+    reviewModelAliases.set(alias, key);
+    reviewModelAliases.set(key.split('-')[0] + alias, key);
+  }
+  reviewModelAliases.delete('1500');
   const reviewVehicleKey = (vehicle) => {
-    const slug = String(vehicle || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)+$/.test(slug) && slug.length <= 110 ? slug : '';
+    const words = String(vehicle || '').normalize('NFKD').toLowerCase()
+      .replace(/[\u0300-\u036f]/g, '').replace(/\b(?:19|20)\d{2}\b/g, ' ')
+      .replace(/\bchevy\b/g, 'chevrolet').replace(/\bvw\b/g, 'volkswagen')
+      .replace(/\b(rx)\s*\d{3}[hl+]*\b/g, 'rx')
+      .match(/[a-z]+|\d+/g) || [];
+    const id = words.join('');
+    if (/^(?:(?:toyota)?corollacross|(?:ford)?mustangmache|(?:gmc)?sierra(?:2500|3500|hd|ev)|(?:chevrolet)?silverado(?:3500|4500|5500|6500|hd|ev)|(?:chevrolet)?equinoxev|(?:nissan)?roguesport|(?:jeep)?wranglerjkpickup)/.test(id)) return '';
+    for (let end = words.length; end > 0; end--) {
+      const key = reviewModelAliases.get(words.slice(0, end).join(''));
+      if (key) return key;
+    }
+    return '';
   };
   const reviewVehicleIcon = (vehicle) => {
     const key = reviewVehicleKey(vehicle);
-    return key ? `/api/vehicle-icons/${key}?v=10` : '/assets/vehicle-generic.svg';
+    return key ? `/api/vehicle-icons/${key}?v=12` : '/assets/vehicle-generic.svg';
   };
   // Capture image failures without inline event handlers or retry loops.
   document.addEventListener('error', (event) => {

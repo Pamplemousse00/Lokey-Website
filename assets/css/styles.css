@@ -4085,7 +4085,7 @@ button { cursor: pointer; }
 .review-card-meta time { flex-shrink: 0; }
 .reviews-section .review-card .review-stars,
 .all-reviews-modal .review-card .review-stars { font-size: 1.38rem; letter-spacing: .09em; }
-.review-card .review-car-icon { width: min(100%, 112px); height: 76px; object-fit: contain; mix-blend-mode: multiply; }
+.review-card .review-car-icon { width: min(100%, 112px); height: 76px; object-fit: contain; }
 .all-reviews-list .review-card .review-car-icon { width: min(100%, 104px); height: 72px; }
 @media (max-width: 580px) {
   .review-profile, .all-reviews-list .review-profile {
