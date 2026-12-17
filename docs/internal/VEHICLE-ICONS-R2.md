@@ -1,6 +1,6 @@
 # Review vehicles
 
-All 49 WebP icons ship in assets/vehicle-icons. Deploy the site as usual. No upload or database change is required. The year and trim stay in each review.
+All 50 model icons and the unbranded default (vehicle-generic.webp) ship in assets/vehicle-icons. Deploy the site as usual. No upload or database change is required. The year and trim stay in each review.
 
 The browser maps known models to a fixed key in assets/js/script.js. For example, both 2012 Honda Civic and 2026 Honda Civic Touring request /api/vehicle-icons/honda-civic?v=12. Unknown vehicles display the generic icon.
 

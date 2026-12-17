@@ -1,4 +1,5 @@
 const models = new Set([
+  "bmw-5-series",
   "ford-f-150",
   "chevrolet-silverado-1500",
   "toyota-camry",
@@ -50,7 +51,7 @@ const models = new Set([
   "volkswagen-jetta"
 ]);
 // Optional private R2 bucket. Only normalized car icon keys are publicly served.
-const FALLBACK = '/assets/vehicle-generic.svg';
+const FALLBACK = '/assets/vehicle-icons/vehicle-generic.webp';
 function fallback(key) {
   return new Response(null, { status: 302, headers: { Location: models.has(key) ? `/assets/vehicle-icons/${key}.webp` : FALLBACK, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
 }

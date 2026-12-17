@@ -480,7 +480,8 @@
 
   // One front view per model. The original vehicle description stays on the card.
   const reviewModels = [
-    "ford-f-150",
+    "bmw-5-series",
+  "ford-f-150",
     "chevrolet-silverado-1500",
     "toyota-camry",
     "honda-cr-v",
@@ -554,6 +555,9 @@
       .replace(/\b(rx)\s*\d{3}[hl+]*\b/g, 'rx')
       .match(/[a-z]+|\d+/g) || [];
     const id = words.join('');
+    // Match badged variants, including 528i xDrive, without confusing X5 and 5 Series.
+    if (/^(?:bmw)?(?:m5(?!\d)|m?5(?:18|20|23|24|25|28|30|35|40|45|50)(?!\d))/.test(id)
+        || /^bmw(?:e60|f10|g30|g60)(?!\d)/.test(id)) return 'bmw-5-series';
     if (/^(?:(?:toyota)?corollacross|(?:ford)?mustangmache|(?:gmc)?sierra(?:2500|3500|hd|ev)|(?:chevrolet)?silverado(?:3500|4500|5500|6500|hd|ev)|(?:chevrolet)?equinoxev|(?:nissan)?roguesport|(?:jeep)?wranglerjkpickup)/.test(id)) return '';
     for (let end = words.length; end > 0; end--) {
       const key = reviewModelAliases.get(words.slice(0, end).join(''));
@@ -563,14 +567,14 @@
   };
   const reviewVehicleIcon = (vehicle) => {
     const key = reviewVehicleKey(vehicle);
-    return key ? `/api/vehicle-icons/${key}?v=12` : '/assets/vehicle-generic.svg';
+    return key ? `/api/vehicle-icons/${key}?v=12` : '/assets/vehicle-icons/vehicle-generic.webp';
   };
   // Capture image failures without inline event handlers or retry loops.
   document.addEventListener('error', (event) => {
     const image = event.target;
     if (image instanceof HTMLImageElement && image.classList.contains('review-car-icon') && !image.dataset.fallback) {
       image.dataset.fallback = 'true';
-      image.src = '/assets/vehicle-generic.svg';
+      image.src = '/assets/vehicle-icons/vehicle-generic.webp';
     }
   }, true);
 
