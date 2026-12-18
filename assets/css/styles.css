@@ -1020,7 +1020,7 @@ button { cursor: pointer; }
   .step-number { margin-bottom: 44px; }
   .section-head { display: block; }
   .section-head .lead { margin-top: 20px; }
-  .cta-inner { min-height: 410px; display: block; padding: 70px 0; }
+  .cta-inner { min-height: 0; display: block; padding: 48px 0; }
   .cta-inner .btn { margin-top: 30px; }
   .detail-nav { top: 76px; }
 }
@@ -1714,6 +1714,7 @@ button { cursor: pointer; }
 }
 .review-form label > span { color: var(--muted-dark); font-weight: 600; }
 .review-form input,
+.review-form select,
 .review-form textarea {
   width: 100%;
   margin-top: 7px;
@@ -1726,6 +1727,7 @@ button { cursor: pointer; }
 }
 .review-form textarea { resize: vertical; min-height: 120px; }
 .review-form input:focus,
+.review-form select:focus,
 .review-form textarea:focus {
   border-color: var(--aqua-deep);
   box-shadow: 0 0 0 3px rgba(19,212,220,.14);
@@ -4097,3 +4099,24 @@ button { cursor: pointer; }
   .reviews-section .review-card .review-stars,
   .all-reviews-modal .review-card .review-stars { font-size: 1.31rem; }
 }
+
+@media (max-width: 900px) {
+  #specifications .detail-two-col { row-gap: 26px; }
+  #specifications .spec-table { margin-block: 0; }
+}
+.review-vehicle { padding: 0; border: 0; margin: 0; min-width: 0; }
+.review-vehicle legend { padding: 0; margin-bottom: 8px; font-size: .92rem; font-weight: 800; }
+.review-vehicle-grid { display: grid; grid-template-columns: minmax(125px, .7fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; }
+.review-vehicle-grid label { min-width: 0; }
+.review-vehicle-grid select { display: block; min-width: 0; font-size: 16px; font-weight: 500; text-overflow: ellipsis; }
+.review-vehicle-grid select:disabled { opacity: .6; }
+.review-vehicle [data-catalogue-error] { margin-top: 8px; font-size: .875rem; }
+.review-vehicle button { color: var(--ink); text-decoration: underline; }
+.review-modal-backdrop, .review-form { grid-template-columns: minmax(0, 1fr); }
+.review-modal { min-width: 0; }
+@media (max-width: 620px) {
+  .review-vehicle-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Switch both panels in the same paint, without the outgoing blur or delayed focus. */
+.all-reviews-modal-backdrop:not(.open), .review-modal-backdrop:not(.open) { visibility: hidden; transition: none; }
+.review-modal-backdrop.from-all, .review-modal-backdrop.from-all .review-modal { transition: none; }

@@ -733,8 +733,7 @@
     backdrop?.querySelector('.all-reviews-modal-close')?.addEventListener('click', closeAllReviewsModal);
     backdrop?.querySelector('[data-all-reviews-sort]')?.addEventListener('change', renderAllReviewsModal);
     backdrop?.querySelector('[data-open-review-from-all]')?.addEventListener('click', () => {
-      closeAllReviewsModal(false);
-      openReviewModal();
+      openReviewModal({}, true);
     });
   };
 
@@ -751,7 +750,7 @@
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
-    setTimeout(() => backdrop.querySelector('.all-reviews-modal-close')?.focus(), 60);
+    backdrop.querySelector('.all-reviews-modal-close')?.focus({ preventScroll: true });
   };
 
   function closeAllReviewsModal(restoreFocus = true) {
@@ -759,8 +758,10 @@
     if (!backdrop) return;
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('no-scroll');
-    if (restoreFocus) allReviewsLastFocus?.focus?.();
+    if (restoreFocus) {
+      document.body.classList.remove('no-scroll');
+      allReviewsLastFocus?.focus?.({ preventScroll: true });
+    }
   }
 
   const renderReviewComponent = (state) => {
@@ -909,9 +910,15 @@
               </label>
             </div>
 
-            <label>Vehicle
-              <input name="vehicle" maxlength="120" placeholder="Year, make, model" required>
-            </label>
+            <fieldset class="review-vehicle">
+              <legend>Vehicle</legend>
+              <div class="review-vehicle-grid">
+                <label>Year<select required data-review-year><option value="">Loading…</option></select></label>
+                <label>Make<select required data-review-make disabled><option value="">Select make</option></select></label>
+                <label>Model<select required data-review-model disabled><option value="">Select model</option></select></label>
+              </div>
+              <div data-catalogue-error hidden>Couldn’t load vehicles. <button type="button">Try again</button></div>
+            </fieldset>
 
             <label>Review title
               <input name="title" maxlength="90" required>
@@ -930,7 +937,7 @@
               </label>
             </div>
 
-            <p class="review-form-note">An order number alone does not create the Verified Purchase label. In production, the order number and purchase email are checked securely against Shopify before publication.</p>
+            <p class="review-form-note">An order number alone does not create the Verified Purchase label.</p>
             <div class="turnstile-field" data-turnstile data-turnstile-action="review_submit"></div>
             <p class="review-form-status" data-review-form-status aria-live="polite"></p>
 
@@ -952,24 +959,31 @@
     });
     backdrop?.querySelector('.review-modal-close')?.addEventListener('click', closeReviewModal);
     backdrop?.querySelector('.review-form-cancel')?.addEventListener('click', closeReviewModal);
-    form?.addEventListener('submit', submitReviewForm);
+    form.querySelector('[data-catalogue-error] button').addEventListener('click', () => loadReviewVehicles(form));
+    form.addEventListener('submit', submitReviewForm);
   };
 
-  const openReviewModal = (prefill = {}) => {
+  const openReviewModal = (prefill = {}, fromAll = false) => {
     ensureReviewModal();
     const backdrop = document.querySelector('.review-modal-backdrop');
     const form = backdrop?.querySelector('[data-review-form]');
     if (!backdrop || !form) return;
 
-    reviewModalLastFocus = document.activeElement;
+    reviewModalLastFocus = fromAll ? allReviewsLastFocus : document.activeElement;
+    loadReviewVehicles(form);
+    backdrop.classList.toggle('from-all', fromAll);
+    backdrop.querySelector('.modal-scroll-content').scrollTop = 0;
     if (prefill.orderNumber) form.elements.orderNumber.value = prefill.orderNumber;
     if (prefill.email) form.elements.email.value = prefill.email;
 
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
-    window.requestAnimationFrame(() => renderTurnstileForForm(form));
-    setTimeout(() => form.querySelector('input[name="rating"]')?.focus(), 60);
+    backdrop.querySelector('.review-modal-close').focus({ preventScroll: true });
+    if (fromAll) closeAllReviewsModal(false);
+    window.requestAnimationFrame(() => {
+      if (backdrop.classList.contains('open')) renderTurnstileForForm(form);
+    });
   };
 
   function closeReviewModal() {
@@ -978,7 +992,7 @@
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('no-scroll');
-    reviewModalLastFocus?.focus?.();
+    reviewModalLastFocus?.focus?.({ preventScroll: true });
   }
 
   async function submitReviewForm(event) {
@@ -987,6 +1001,9 @@
     const status = form.querySelector('[data-review-form-status]');
     const submitButton = form.querySelector('button[type="submit"]');
     const formData = new FormData(form);
+    const parts = [...form.querySelectorAll('.review-vehicle select')].map(field => field.value);
+    if (!parts.every(Boolean)) return;
+    formData.set('vehicle', parts.join(' '));
     const endpoint = String(window.LO_KEY_REVIEW_API || '').trim();
 
     if (!form.reportValidity()) return;
@@ -1501,21 +1518,20 @@
     });
   };
 
-  const initializeCompatibilityChecker = async () => {
-    const checker = document.querySelector('[data-vehicle-checker]');
-    if (!checker) return;
+  // Share the catalogue request, but keep the selections in each form independent.
+  let catalogueRequest;
+  const vehicleCatalogue = () => {
+    if (!catalogueRequest) {
+      catalogueRequest = requestCompatibilityData().then(data => {
+        if (Array.isArray(data?.makes) && data.makes.length) return data;
+        catalogueRequest = null;
+        return compatibilityFallback();
+      });
+    }
+    return catalogueRequest;
+  };
 
-    const form = checker.querySelector('[data-vehicle-form]');
-    const result = checker.querySelector('[data-vehicle-result]');
-    const yearSelect = checker.querySelector('[data-vehicle-year]');
-    const makeSelect = checker.querySelector('[data-vehicle-make]');
-    const modelSelect = checker.querySelector('[data-vehicle-model]');
-    const checkButton = form?.querySelector('.vehicle-check-button');
-    if (!form || !result || !yearSelect || !makeSelect || !modelSelect || !checkButton) return;
-
-    let data = await requestCompatibilityData();
-    if (!Array.isArray(data.makes)) data = compatibilityFallback();
-
+  const bindVehiclePicker = (data, yearSelect, makeSelect, modelSelect, onChange = () => {}) => {
     const fillSelect = (select, values, placeholder) => {
       select.innerHTML = `<option value="" selected disabled>${escapeHTML(placeholder)}</option>` +
         values.map((value) => `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
@@ -1550,15 +1566,58 @@
       fillSelect(modelSelect, [], 'Select model');
       makeSelect.disabled = false;
       modelSelect.disabled = true;
-      result.hidden = true;
+      onChange();
     });
 
     makeSelect.addEventListener('change', () => {
       const year = Number(yearSelect.value);
       fillSelect(modelSelect, availableModels(year, makeSelect.value), 'Select model');
       modelSelect.disabled = false;
-      result.hidden = true;
+      onChange();
     });
+
+    yearSelect.form.addEventListener('reset', () => {
+      fillSelect(makeSelect, [], 'Select make');
+      fillSelect(modelSelect, [], 'Select model');
+      makeSelect.disabled = modelSelect.disabled = true;
+      onChange();
+    });
+  };
+
+  const loadReviewVehicles = async (form) => {
+    const group = form.querySelector('.review-vehicle');
+    if (group.dataset.state) return;
+    group.dataset.state = 'loading';
+    const error = group.querySelector('[data-catalogue-error]');
+    const year = group.querySelector('[data-review-year]');
+    error.hidden = true;
+    year.options[0].textContent = 'Loading…';
+    const data = await vehicleCatalogue();
+    if (!data.makes.length) {
+      delete group.dataset.state;
+      year.options[0].textContent = 'Unavailable';
+      error.hidden = false;
+      return;
+    }
+    bindVehiclePicker(data, year, group.querySelector('[data-review-make]'), group.querySelector('[data-review-model]'));
+    group.dataset.state = 'ready';
+  };
+
+  const initializeCompatibilityChecker = async () => {
+    const checker = document.querySelector('[data-vehicle-checker]');
+    if (!checker) return;
+
+    const form = checker.querySelector('[data-vehicle-form]');
+    const result = checker.querySelector('[data-vehicle-result]');
+    const yearSelect = checker.querySelector('[data-vehicle-year]');
+    const makeSelect = checker.querySelector('[data-vehicle-make]');
+    const modelSelect = checker.querySelector('[data-vehicle-model]');
+    const checkButton = form?.querySelector('.vehicle-check-button');
+    if (!form || !result || !yearSelect || !makeSelect || !modelSelect || !checkButton) return;
+
+    const data = await vehicleCatalogue();
+
+    bindVehiclePicker(data, yearSelect, makeSelect, modelSelect, () => { result.hidden = true; });
 
     const showResult = (status, lead, message, detail = '', requestBattery = '') => {
       result.removeAttribute('aria-busy');
