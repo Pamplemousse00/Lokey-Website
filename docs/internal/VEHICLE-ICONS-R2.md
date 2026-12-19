@@ -1,9 +1,9 @@
-# Review vehicles
+# Review vehicle icons
 
-All 50 model icons and the unbranded default (vehicle-generic.webp) ship in assets/vehicle-icons. Deploy the site as usual. No upload or database change is required. The year and trim stay in each review.
+Add a transparent 200 × 200 WebP in `assets/vehicle-icons/` and redeploy. No JavaScript or database edit is needed to attach artwork to an existing vehicle. Adding an image does not add a new entry to the compatibility catalogue.
 
-The browser maps known models to a fixed key in assets/js/script.js. For example, both 2012 Honda Civic and 2026 Honda Civic Touring request /api/vehicle-icons/honda-civic?v=12. Unknown vehicles display the generic icon.
+Use the exact make and model from the dropdown, omit the year, lowercase the name, remove accents, periods and straight apostrophes, then replace each run of other non-alphanumeric characters with one hyphen. Trim leading and trailing hyphens. For example, Honda CR-V uses `honda-cr-v.webp` and Volkswagen ID. Buzz uses `volkswagen-id-buzz.webp`. Replace the file under the same name to update it. Clear cached copies if necessary.
 
-An optional private R2 bucket bound as VEHICLE_ICONS takes priority. Upload extracted .webp files at its root with their exact filenames. Replace any earlier files with matching names. The endpoint accepts only listed model keys and WebP objects up to 128 KiB. Missing objects or an unavailable bucket redirect to the packaged images. Purge cached URLs after replacing old artwork if needed.
+The Dodge Ram 1500 and Toyota Prius Prime files initially share artwork with Ram 1500 and Toyota Prius respectively. Each can be replaced independently. Keep vehicle-generic.webp as the fallback.
 
-To add a model, include its transparent 200 by 200 WebP in assets/vehicle-icons, add its key to reviewModels and to the allowlist in functions/api/vehicle-icons/[key].js, then test the model with and without a year.
+The optional private VEHICLE_ICONS bucket takes priority for indexed filenames only. Upload those WebPs at the bucket root, up to 128 KiB each. Missing objects redirect to bundled files. The browser requests newly added, unindexed files directly from the static folder. Only if extending private R2 overrides to a new model, add the key to both reviewModels in assets/js/script.js and models in functions/api/vehicle-icons/[key].js. Older free-text reviews may use aliases when their exact filename is unavailable.
