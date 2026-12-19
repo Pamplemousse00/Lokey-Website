@@ -1,3 +1,5 @@
+V17 deployment instructions are in docs/internal/VEHICLE-ICONS-R2.md. Run MIGRATION-V9.sql before deploying.
+
 LO-KEY WEBSITE + CLOUDFLARE BACKEND V12
 
 Public pages (kept at the project root for clean URLs)

@@ -49,6 +49,7 @@
   const adminTabs = [...document.querySelectorAll("[data-admin-tab]")];
   function selectAdminTab(key, focus = false) {
     if (!adminTabs.some(tab => tab.dataset.adminTab === key)) key = "overview";
+    if (key === "checks") loadChecks();
     for (const tab of adminTabs) {
       const active = tab.dataset.adminTab === key;
       tab.setAttribute("aria-selected", String(active));
@@ -575,7 +576,26 @@
     renderTesterResults(result.testerCounts || [], result.testerCountsAvailable);
   }
 
+  async function loadChecks() {
+    const summary = document.getElementById("checks-summary");
+    const top = document.getElementById("checks-top");
+    const recent = document.getElementById("checks-recent");
+    summary.textContent = "Loading checks…";
+    top.replaceChildren();
+    recent.replaceChildren();
+    const row = values => "<tr>" + values.map(value => `<td>${escapeHTML(value ?? "—")}</td>`).join("") + "</tr>";
+    try {
+      const data = await api("/api/admin/compatibility-checks");
+      summary.textContent = `${data.stats.total} checks overall · ${data.stats.week} in the last 7 days · ${data.stats.tabs} recorded tabs overall`;
+      top.innerHTML = data.top.map(v => row([v.make,v.model,v.checks,v.tabs,dateText(v.latest)])).join("") ||
+        '<tr><td colspan="5">No checks yet.</td></tr>';
+      recent.innerHTML = data.recent.map(v => row([dateText(v.checked_at),v.year,v.make,v.model,v.result,v.battery,v.country,v.tab_id?.slice(0,8)])).join("") ||
+        '<tr><td colspan="8">No checks yet.</td></tr>';
+    } catch (error) { summary.textContent = error.message; }
+  }
+
   async function loadDashboard() {
+    if (!document.getElementById("panel-checks").hidden) loadChecks();
     dashboardStatus.textContent = "Loading…";
     try {
       await loadCompatibilityCatalogue();

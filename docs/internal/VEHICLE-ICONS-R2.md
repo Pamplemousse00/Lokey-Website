@@ -1,9 +1,9 @@
-# Review vehicle icons
+# Vehicle icons and v17 setup
 
-Add a transparent 200 × 200 WebP in `assets/vehicle-icons/` and redeploy. No JavaScript or database edit is needed to attach artwork to an existing vehicle. Adding an image does not add a new entry to the compatibility catalogue.
+Run database/migrations/MIGRATION-V9.sql in the existing D1 database before deploying. Fresh installs use database/schema.sql. Check the Compatibility checks tab after submitting a search. The marketing CSV is for new opt-ins only. Keep unsubscribes suppressed in your CRM. The site does not run the email campaign.
 
-Use the exact make and model from the dropdown, omit the year, lowercase the name, remove accents, periods and straight apostrophes, then replace each run of other non-alphanumeric characters with one hyphen. Trim leading and trailing hyphens. For example, Honda CR-V uses `honda-cr-v.webp` and Volkswagen ID. Buzz uses `volkswagen-id-buzz.webp`. Replace the file under the same name to update it. Clear cached copies if necessary.
+For the light deployment, extract the icons ZIP and upload the WebPs directly to the root of a dedicated private R2 bucket. The site serves any lowercase, hyphenated WebP key in that bucket publicly. Bind it to the Pages project under Settings > Bindings > Add > R2 bucket with variable VEHICLE_ICONS. Redeploy. No public bucket URL is needed.
 
-The Dodge Ram 1500 and Toyota Prius Prime files initially share artwork with Ram 1500 and Toyota Prius respectively. Each can be replaced independently. Keep vehicle-generic.webp as the fallback.
+For a local deployment, put the same WebPs in assets/vehicle-icons/ before deploying. Local files take precedence per model. Delete this folder and redeploy to switch back to R2. When merging the light version into an old repository, explicitly remove the old folder. Keep assets/vehicle-generic.webp in either mode.
 
-The optional private VEHICLE_ICONS bucket takes priority for indexed filenames only. Upload those WebPs at the bucket root, up to 128 KiB each. Missing objects redirect to bundled files. The browser requests newly added, unindexed files directly from the static folder. Only if extending private R2 overrides to a new model, add the key to both reviewModels in assets/js/script.js and models in functions/api/vehicle-icons/[key].js. Older free-text reviews may use aliases when their exact filename is unavailable.
+Use lowercase make-model.webp filenames without years. Remove periods and apostrophes and turn other spaces or punctuation into hyphens. Use transparent 200 × 200 WebPs under 128 KiB. Example /api/vehicle-icons/honda-civic should serve the car. A missing image triggers a legacy alias retry where available, then the generic car. Allow five minutes for cached icons to expire.

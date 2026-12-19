@@ -3,7 +3,8 @@ import { isAdminRequest } from "../../../_lib/security.js";
 
 const csvCell = (value) => {
   if (value == null) return "";
-  const text = String(value);
+  const raw = String(value);
+  const text = /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
@@ -86,6 +87,18 @@ const exportDefinitions = {
           c.working_count, c.not_working_count, c.inconclusive_count, v.status, c.last_reported_at
           FROM vehicle_tester_counts c LEFT JOIN vehicles v ON v.year=c.year AND v.make_normalized=c.make_normalized AND v.model_normalized=c.model_normalized
           ORDER BY c.year DESC, c.make, c.model LIMIT 20000`,
+  },
+  "compatibility-checks": {
+    filename: "lokey-compatibility-checks.csv",
+    headers: ["checked_at","year","make","model","result","battery","country","tab_id"],
+    sql: "SELECT checked_at,year,make,model,result,battery,country,tab_id FROM compatibility_checks ORDER BY id DESC LIMIT 10000",
+  },
+  "marketing": {
+    filename: "lokey-marketing-opt-ins.csv",
+    headers: ["email","opted_in_at","form_version"],
+    sql: `SELECT n.email,m.opted_in_at,m.form_version FROM marketing_signups m
+          JOIN launch_notifications n ON n.id=m.notification_id
+          WHERE n.status='subscribed' ORDER BY m.opted_in_at DESC LIMIT 10000`,
   },
   "cart-events": {
     filename: "lokey-cart-events.csv",

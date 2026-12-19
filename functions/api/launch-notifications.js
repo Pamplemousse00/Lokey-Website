@@ -134,6 +134,7 @@ export async function onRequestPost(context) {
   const pageUrl = textField(data.pageUrl, 500) || null;
   const userAgent = textField(context.request.headers.get("User-Agent"), 500) || null;
 
+  const marketing = data.marketingForm === "updates-v1";
   let notificationId;
   let isNewSignup = false;
   let isResubscribe = false;
@@ -161,6 +162,14 @@ export async function onRequestPost(context) {
       `).bind(email, now, now, pageUrl, userAgent).run();
       notificationId = result.meta?.last_row_id;
       isNewSignup = true;
+    }
+    if (marketing) {
+      await context.env.DB.prepare(`INSERT INTO marketing_signups(notification_id,opted_in_at,form_version)
+        VALUES (?,?,?) ON CONFLICT(notification_id) DO UPDATE SET
+        opted_in_at=excluded.opted_in_at, form_version=excluded.form_version`)
+        .bind(notificationId,now,"updates-v1").run();
+    } else if (isResubscribe) {
+      await context.env.DB.prepare("DELETE FROM marketing_signups WHERE notification_id=?").bind(notificationId).run();
     }
   } catch (error) {
     console.error("Launch notification database error:", error);

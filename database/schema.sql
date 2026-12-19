@@ -1,6 +1,6 @@
 -- Fresh-install schema for the Lo-Key Cloudflare Pages backend.
 -- Run this in Cloudflare: Storage & databases > D1 > lokey-production > Console.
--- Existing databases should run the migrations in order through MIGRATION-V8.sql.
+-- Existing databases should run the migrations in order through MIGRATION-V9.sql.
 
 CREATE TABLE IF NOT EXISTS vehicle_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -175,3 +175,15 @@ SELECT year, make_normalized, model_normalized, MIN(make) AS make, MIN(model) AS
   MAX(reported_at) AS last_reported_at
 FROM vehicle_tester_results
 GROUP BY year, make_normalized, model_normalized;
+CREATE TABLE IF NOT EXISTS compatibility_checks (
+  id INTEGER PRIMARY KEY,
+  checked_at TEXT NOT NULL,
+  year INTEGER NOT NULL, make TEXT NOT NULL, model TEXT NOT NULL,
+  result TEXT NOT NULL, battery TEXT, country TEXT, tab_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_checks_time ON compatibility_checks(checked_at DESC);
+CREATE INDEX IF NOT EXISTS idx_checks_vehicle ON compatibility_checks(make,model,year);
+CREATE TABLE IF NOT EXISTS marketing_signups (
+  notification_id INTEGER PRIMARY KEY REFERENCES launch_notifications(id) ON DELETE CASCADE,
+  opted_in_at TEXT NOT NULL, form_version TEXT NOT NULL
+);

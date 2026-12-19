@@ -204,7 +204,7 @@
         <div>
           <div style="font-size:2.6rem;margin-bottom:12px">◯</div>
           <strong style="display:block;color:#081321;margin-bottom:6px">Lo-Key is coming soon</strong>
-          <span>Join the notification list and we’ll email you when it becomes available.</span>
+          <span>Sign up for launch news, product updates and occasional offers.</span>
         </div>
       </div>`;
     foot.innerHTML = `<button class="btn btn-dark btn-block" type="button" data-notify-from-cart>Notify Me</button>`;
@@ -326,12 +326,12 @@
             </div>
             <button class="notify-modal-close" type="button" aria-label="Close notification form">×</button>
           </div>
-          <p class="notify-modal-intro">Enter your email and we’ll send you one availability notification when Lo-Key is ready to order.</p>
+          <p class="notify-modal-intro">Get launch news, product updates and occasional offers from Lo-Key.</p>
           <form class="notify-form" data-notify-form>
             <label>Email address
               <input name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required>
             </label>
-            <p class="notify-form-note">We’ll use this address for the Lo-Key availability notification. You can ask us to remove it at any time.</p>
+            <p class="notify-form-note">By clicking Notify Me, you agree to receive marketing emails from Lo-Key. You can unsubscribe at any time. <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
             <div class="turnstile-field" data-turnstile data-turnstile-action="launch_notify"></div>
             <p class="notify-form-status" data-notify-status aria-live="polite"></p>
             <div class="notify-form-actions">
@@ -403,6 +403,7 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           email,
+          marketingForm: "updates-v1",
           pageUrl: window.location.href,
           turnstileToken
         })
@@ -478,8 +479,7 @@
     return '<div class="review-verification review-verification-unverified">Purchase not verified</div>';
   };
 
-  // One front view per model. The index supports old free-text reviews and private R2 overrides.
-  // New files work without changing the index. Try the normalized filename first.
+  // This index only helps with older reviews containing trims and abbreviations.
   const reviewModels = new Set([
     "acura-ilx",
     "acura-integra",
@@ -913,10 +913,8 @@
     reviewModelAliases.set(alias, key);
     reviewModelAliases.set(key.split('-')[0] + alias, key);
   }
-  const genericIcon = '/assets/vehicle-icons/vehicle-generic.webp';
-  const iconURL = key => reviewModels.has(key)
-    ? '/api/vehicle-icons/' + key + '?v=16'
-    : '/assets/vehicle-icons/' + key + '.webp';
+  const genericIcon = '/assets/vehicle-generic.webp';
+  const iconURL = key => '/api/vehicle-icons/' + key + '?v=17';
   const reviewVehicleIcon = vehicle => {
     const slug = String(vehicle || '').normalize('NFKD').toLowerCase()
       .replace(/[\u0300-\u036f.']/g, '').replace(/^\s*(?:19|20)\d{2}\b|\b(?:19|20)\d{2}\s*$/g, '')
@@ -1142,7 +1140,7 @@
   const renderReviewComponent = (state) => {
     const reviews = getReviews();
     const sorted = sortReviews(reviews, state.sort?.value || 'recent');
-    const visibleReviews = sorted.slice(0, state.pageSize);
+    const visibleReviews = sorted.slice(0, desktopReviews.matches ? 4 : state.pageSize);
 
     state.list.innerHTML = visibleReviews.length
       ? visibleReviews.map(reviewCardMarkup).join('')
@@ -1153,7 +1151,7 @@
     }
 
     if (state.showAllWrap && state.showAllButton) {
-      state.showAllWrap.hidden = sorted.length === 0;
+      state.showAllWrap.hidden = sorted.length <= visibleReviews.length;
       state.showAllButton.textContent = 'Show all reviews';
     }
 
@@ -1201,6 +1199,8 @@
     }
   };
 
+  const desktopReviews = window.matchMedia('(min-width: 901px)');
+  desktopReviews.addEventListener('change', () => renderAllReviews());
   const initializeReviews = () => {
     document.querySelectorAll('[data-reviews-component]').forEach((component) => {
       const list = component.querySelector('[data-review-list]');
@@ -1683,6 +1683,14 @@
 
   const compatibilityFallback = () => ({ years: [], makes: [] });
 
+  const checkTab = (() => {
+    try {
+      const key = 'lokey-check-tab';
+      const id = sessionStorage.getItem(key) || crypto.randomUUID();
+      sessionStorage.setItem(key, id);
+      return id;
+    } catch { return ''; }
+  })();
   const requestCompatibilityData = async (query = {}) => {
     const endpoint = String(window.LO_KEY_COMPATIBILITY_API || '/api/compatibility').trim();
     const url = new URL(endpoint || '/api/compatibility', window.location.origin);
@@ -1691,7 +1699,9 @@
     });
 
     try {
-      const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+      const response = await fetch(url.toString(), query.year
+        ? { cache: 'no-store', headers: { Accept: 'application/json', 'X-LoKey-Check': '1', 'X-LoKey-Tab': checkTab } }
+        : { headers: { Accept: 'application/json' } });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || `Compatibility request failed: ${response.status}`);
       return result;

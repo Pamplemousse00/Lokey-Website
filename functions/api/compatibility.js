@@ -37,11 +37,11 @@ export async function onRequestGet(context) {
       .bind(year, normalizeVehicleValue(make), normalizeVehicleValue(model))
       .first();
 
-    return json(
-      { success: true, result: publicVehicle(row) },
-      200,
-      { "Cache-Control": "public, max-age=15, s-maxage=15" }
-    );
+    if (context.request.headers.get("X-LoKey-Check") === "1" && year >= 1886 && year <= 2100) {
+      context.waitUntil(recordCheck(context, row, year, make, model).catch(error =>
+        console.error("Could not record check. Verify migration V9.", error)));
+    }
+    return json({ success: true, result: publicVehicle(row) });
   } catch (error) {
     console.error("Compatibility API error:", error);
     return json({ success: false, error: "Compatibility information is temporarily unavailable." }, 500);
@@ -50,4 +50,19 @@ export async function onRequestGet(context) {
 
 export function onRequestPost() {
   return methodNotAllowed(["GET"]);
+}
+
+async function recordCheck({request,env}, row, year, make, model) {
+  const country = request.cf?.country || request.headers.get("CF-IPCountry") || "";
+  const tab = request.headers.get("X-LoKey-Tab") || "";
+  let result = row?.status || "unlisted";
+  if (result === "untested") {
+    const battery = String(row.battery_sizes || "").trim().toUpperCase();
+    result = battery === "CR2032" ? "compatible" : battery.includes("CR2032") ? "conditional" : "unknown";
+  }
+  await env.DB.prepare(`INSERT INTO compatibility_checks
+    (checked_at, year, make, model, result, battery, country, tab_id)
+    VALUES (?,?,?,?,?,?,?,?)`).bind(new Date().toISOString(),year,row?.make || make,row?.model || model,
+    result,row?.battery_sizes || null,/^[A-Z]{2}$/.test(country) ? country : null,
+    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(tab) ? tab : null).run();
 }
